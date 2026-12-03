@@ -1,0 +1,3700 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Visual de Escala 5x2 — Assescon DP</title>
+  <style>
+    :root {
+      --navy-950: #07111e;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --blue-800: #1e3a8a;
+      --blue-600: #2563eb;
+      --sky-500: #0ea5e9;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --red-600: #dc2626;
+      --red-100: #fee2e2;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-800);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--blue-800) 100%);
+      color: #ffffff;
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .topbar-inner {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(14, 165, 233, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #7dd3fc;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e0f2fe;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-dark {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .btn-dark:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .btn-primary {
+      background: var(--sky-500);
+      color: var(--navy-950);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #38bdf8; }
+
+    .btn-royal {
+      background: #0056b3;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .btn-royal:hover { background: #004494; }
+
+    .btn-emerald {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+    .btn-emerald:hover { background: #047857; }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--slate-700);
+      border-color: var(--slate-300);
+    }
+    .btn-outline:hover { background: var(--slate-50); border-color: var(--slate-400); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(to right, #ffffff, var(--slate-50));
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--navy-900);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-badge.today { background: var(--blue-800); }
+    .step-badge.options { background: var(--emerald-600); }
+
+    .card-header h2 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .card-header p {
+      font-size: 11.5px;
+      color: var(--slate-500);
+    }
+
+    .card-body {
+      padding: 16px 18px;
+    }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: 3.4fr 8.6fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .company-info-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1.6fr 1.1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    /* Dropzone com input file cobrindo toda a caixa */
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--slate-300);
+      border-radius: var(--radius-sm);
+      background: var(--slate-50);
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--sky-500);
+      background: #f0f9ff;
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .dropzone-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue-600);
+      flex-shrink: 0;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      margin-bottom: 3px;
+    }
+
+    input[type="text"], input[type="time"], select, textarea {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--slate-800);
+      background: #ffffff;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue-600);
+    }
+
+    .time-group-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: nowrap;
+    }
+
+    .time-mini {
+      width: 74px !important;
+      padding: 4px 5px !important;
+      font-size: 11px !important;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .time-sep {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--slate-400);
+    }
+
+    .day-chip {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .day-chip input {
+      display: none;
+    }
+
+    .day-chip span {
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-500);
+      transition: all 0.12s ease;
+    }
+
+    .day-chip input:checked + span {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #ffffff;
+    }
+
+    .day-chip.closed-chip input:checked + span {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Tabela Simples */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Visual Week Calendar com Bonequinhos */
+    .week-people-row {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .week-person-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 38px;
+    }
+
+    .week-day-pill-gray {
+      background-color: #a6a6a6;
+      color: #000000;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-align: center;
+      min-width: 38px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .person-svg {
+      display: block;
+      margin: 0 auto;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Cards das Opções 5x2 */
+    .visual-option-card {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: all 0.18s ease;
+    }
+
+    .visual-option-card:hover {
+      border-color: #93c5fd;
+      box-shadow: var(--shadow-md);
+    }
+
+    .option-ribbon-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .option-ribbon {
+      display: inline-block;
+      background-color: #0056b3;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13.5px;
+      text-transform: uppercase;
+      padding: 7px 16px;
+      border-radius: 10px;
+      line-height: 1.35;
+      max-width: 820px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .option-visual-middle {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 4px 2px;
+    }
+
+    /* Linhas individuais por colaborador */
+    .emp-rows-wrapper {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .emp-individual-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .emp-row-left-gray {
+      width: 130px;
+      flex-shrink: 0;
+      background-color: #e9edf2;
+      border-left: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 8px;
+      gap: 6px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .emp-row-left-gray.first-row {
+      border-top: 1px solid #cbd5e1;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .emp-row-left-gray.last-row {
+      border-bottom: 1px solid #cbd5e1;
+      border-radius: 0 0 10px 10px;
+    }
+
+    .emp-row-left-gray.single-row {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .emp-row-right-area {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .emp-individual-row:last-child .emp-row-right-area {
+      border-bottom: none;
+    }
+
+    .emp-row-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .emp-week-days-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 10px;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .emp-day-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 92px;
+    }
+
+    .day-pill-lg {
+      background-color: #a6a6a6;
+      color: #000000;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-align: center;
+      min-width: 56px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .day-time-card {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 4px 5px;
+      min-height: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.2;
+    }
+
+    .day-time-card.is-folga {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+      font-size: 10px;
+      font-weight: 800;
+      flex-direction: row;
+      gap: 4px;
+    }
+
+    .day-time-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .dot-work {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00b050;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-break {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-off {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: #dc2626;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .emp-total-oval-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 124px;
+      flex-shrink: 0;
+    }
+
+    .emp-total-oval-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .emp-total-oval-box {
+      border: 2px solid #0056b3;
+      border-radius: 999px;
+      padding: 6px 18px;
+      background: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .emp-total-oval-box small {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    /* Seção Inferior Centralizada (Calendário Mensal em Destaque) */
+    .option-bottom-split {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 8px;
+    }
+
+    .people-cluster-box {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Quadro Mensal (Grade com Cabeçalho Alinhado e Seletor de Mês) */
+    .monthly-board-box {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .monthly-board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .month-inline-select {
+      width: auto !important;
+      font-size: 15px !important;
+      font-weight: 900 !important;
+      color: #0f172a !important;
+      text-transform: uppercase;
+      border: 1px solid #cbd5e1 !important;
+      background-color: #f8fafc !important;
+      border-radius: 8px !important;
+      padding: 5px 10px !important;
+      cursor: pointer;
+    }
+
+    .month-inline-select:hover {
+      border-color: #0056b3 !important;
+      background-color: #f0f9ff !important;
+    }
+
+    .monthly-unified-table {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-top: 1.5px solid #334155;
+      border-left: 1.5px solid #334155;
+      width: 100%;
+    }
+
+    .monthly-col-head {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #d9d9d9;
+      padding: 7px 2px;
+      text-align: center;
+      border-right: 1.5px solid #334155;
+      border-bottom: 1.5px solid #334155;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .monthly-day-cell {
+      background: #ffffff;
+      border-right: 1.5px solid #334155;
+      border-bottom: 1.5px solid #334155;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: space-between;
+      min-height: 76px;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .monthly-day-cell:hover {
+      background-color: #f8fafc;
+    }
+
+    .monthly-day-cell.empty-cell {
+      background: #ffffff;
+      cursor: default;
+    }
+
+    .monthly-day-left {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-shrink: 0;
+    }
+
+    .monthly-day-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-start;
+      text-align: right;
+      flex: 1;
+      overflow: hidden;
+      padding-left: 2px;
+    }
+
+    .monthly-day-num {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+      margin-bottom: 3px;
+    }
+
+    .monthly-off-names {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+      width: 100%;
+    }
+
+    .monthly-off-name {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .monthly-day-hours {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: auto;
+      padding-top: 2px;
+      white-space: nowrap;
+    }
+
+    .daily-hours-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #fef08a;
+      border: 1px solid #eab308;
+      color: #854d0e;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .schedule-day-pill-sm {
+      background-color: #a6a6a6;
+      color: #000000;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      min-width: 44px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--navy-900);
+      box-shadow: var(--shadow-md);
+    }
+    .toast.success { background: var(--emerald-600); }
+    .toast.warn { background: var(--amber-600); }
+    .toast.error { background: var(--red-600); }
+
+    /* Painel de Auditoria Legal (EC 141/2026 & Portaria MTE 2.041/2026) */
+    .legal-audit-box {
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+    }
+    .legal-audit-box.is-valid {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+    .legal-audit-box.has-warnings {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+    .legal-audit-box.has-errors {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .legal-audit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .legal-badge-status {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .legal-badge-status.ok { background: #059669; color: #ffffff; }
+    .legal-badge-status.warn { background: #d97706; color: #ffffff; }
+    .legal-badge-status.err { background: #dc2626; color: #ffffff; }
+    .legal-rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .legal-rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .legal-rule-item.err { color: #991b1b; border-left: 3px solid #dc2626; }
+    .legal-rule-item.warn { color: #92400e; border-left: 3px solid #d97706; }
+
+    .print-header { display: none; }
+
+    /* ======================================================================= */
+    /* RESPONSIVIDADE PARA SMARTPHONES E TABLETS (TELAS MENORES)               */
+    /* ======================================================================= */
+    @media (max-width: 1024px) {
+      .grid-top { grid-template-columns: 1fr; }
+      .company-info-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .topbar { padding: 10px 12px; position: static; }
+      .topbar-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .brand h1 { font-size: 15px; }
+      .brand p { font-size: 11px; }
+      .topbar-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .topbar-actions .btn { width: 100%; padding: 8px 6px; font-size: 11.5px; }
+
+      .container { padding: 10px 8px 32px; gap: 12px; }
+      .card-header { padding: 10px 12px; gap: 8px; }
+      .card-header h2 { font-size: 13.5px; }
+      .card-body { padding: 12px; }
+      .company-info-grid { grid-template-columns: 1fr; }
+
+      .time-group-inline { flex-wrap: wrap; gap: 4px; }
+      .time-mini { width: 68px !important; font-size: 11px !important; }
+
+      .visual-option-card { padding: 12px 10px; gap: 12px; }
+      .option-ribbon { font-size: 12px; padding: 6px 12px; }
+
+      .emp-individual-row { flex-direction: column; gap: 0; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+      .emp-row-left-gray {
+        width: 100% !important;
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 10px 12px;
+        gap: 10px;
+        border: none !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        border-radius: 0 !important;
+      }
+      .emp-row-left-gray svg { width: 24px; height: 42px; margin: 0; }
+      .emp-row-right-area { padding: 10px 8px; border-bottom: none; flex-direction: column; align-items: stretch; gap: 10px; }
+      .emp-week-days-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+      .emp-day-unit { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 3px; }
+      .day-pill-lg { font-size: 10.5px; padding: 2px 8px; min-width: 44px; }
+      .day-time-card { font-size: 8.5px; padding: 3px 2px; min-height: 30px; }
+      .emp-total-oval-wrap { flex-direction: row; justify-content: space-between; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 6px 12px; width: 100%; }
+      .emp-total-oval-box { padding: 3px 12px; font-size: 15px; }
+
+      .monthly-board-box { padding: 8px 6px; max-width: 100%; }
+      .month-inline-select { font-size: 13px !important; padding: 4px 8px !important; }
+      .monthly-col-head { font-size: 10px; padding: 5px 1px; }
+      .monthly-day-cell { min-height: 58px; padding: 3px 2px; flex-direction: column; align-items: center; }
+      .monthly-day-left svg { width: 14px; height: 24px; }
+      .monthly-day-right { align-items: center; text-align: center; padding-left: 0; width: 100%; }
+      .monthly-day-num { font-size: 12px; margin-bottom: 1px; }
+      .monthly-off-names { align-items: center; }
+      .monthly-off-name { font-size: 7px; }
+      .monthly-day-hours { font-size: 6.5px; }
+
+      .modal-backdrop { padding: 8px; }
+      .modal-box { max-width: 100% !important; }
+      .toast-wrap { left: 10px; right: 10px; bottom: 10px; }
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body { background: #ffffff; font-size: 10pt; width: 100%; }
+      .no-print { display: none !important; }
+      .print-header {
+        display: block;
+        border-bottom: 2px solid var(--navy-900);
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      .container { width: 100% !important; max-width: 100% !important; padding: 0 !important; gap: 12px; }
+      .card, .visual-option-card { width: 100% !important; box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-wrap" class="toast-wrap no-print"></div>
+
+  <!-- Cabeçalho -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">5x2</div>
+        <div>
+          <h1>
+            Simulador Visual de Escala 5x2
+            <span class="pill-tag">Assescon DP</span>
+          </h1>
+          <p>Importação rápida de empresa e colaboradores + montagem livre de escalas semanais e mensais</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-dark" onclick="loadSampleReport()">
+          Carregar Exemplo (C E Carnellos Bar)
+        </button>
+        <button type="button" class="btn btn-dark" onclick="openModal('modal-new-company')">
+          + Nova Empresa
+        </button>
+        <button type="button" class="btn btn-primary" onclick="copySofolhaSummary()">
+          Copiar Escala
+        </button>
+        <button type="button" class="btn btn-emerald" onclick="window.print()">
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Cabeçalho exclusivo de Impressão -->
+    <div class="print-header">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div style="font-size:10px; font-weight:800; color:#1e3a8a; text-transform:uppercase;">Assescon Assessoria Contábil • Departamento Pessoal</div>
+          <div id="print-company-title" style="font-size:17px; font-weight:800; color:#0f172a;">Proposta de Escala 5x2</div>
+        </div>
+        <div style="text-align:right; font-size:11px; color:#475569;">
+          <div id="print-date"></div>
+          <div>Presidente Prudente / SP</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOCO 1: IMPORTAÇÃO RÁPIDA E EMPRESA ATIVA -->
+    <section class="grid-top no-print">
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="card-header" style="padding:10px 14px;">
+          <div class="step-title">
+            <span class="step-badge" style="width:22px; height:22px; font-size:11px;">1</span>
+            <h2 style="font-size:13px;">Importar Arquivo SóFolha</h2>
+          </div>
+          <button type="button" class="btn btn-royal btn-sm" onclick="openModal('modal-paste-sofolha')">
+            Colar Texto / HTML
+          </button>
+        </div>
+        <div class="card-body" style="padding:10px 14px; flex:1; display:flex; align-items:center;">
+          <div id="dropzone" class="dropzone">
+            <input id="file-input" type="file" accept=".htm,.html,text/html,text/plain" multiple onchange="handleFileInputEvent(this)" />
+            <div class="dropzone-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div>
+              <strong style="font-size:12px; color:#1e293b; display:block;">Arraste o func.HTM ou clique aqui</strong>
+              <span style="font-size:10.5px; color:#64748b;">Ou use "Colar Texto / HTML" (Ctrl+A no relatório)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="padding:10px 14px;">
+          <div class="step-title">
+            <span class="step-badge" style="width:22px; height:22px; font-size:11px;">2</span>
+            <h2 style="font-size:13px;">Empresa Ativa & Sindicato</h2>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="company-selector" onchange="selectCompany(this.value)" style="max-width:240px; font-weight:700; padding:4px 8px; font-size:11.5px;"></select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearAllCompanies()">Limpar</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:10px 14px;">
+          <div class="company-info-grid">
+            <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:8px; padding:7px 10px;">
+              <div id="disp-company-name" style="font-size:12.5px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">—</div>
+              <div id="disp-company-cnpj" style="font-size:10.5px; color:#475569; margin-top:1px;">CNPJ: —</div>
+              <div id="disp-team-count" style="font-size:10.5px; color:var(--blue-800); font-weight:700; margin-top:2px;">0 colaboradores</div>
+            </div>
+
+            <div>
+              <label class="field-label">Sindicato da Categoria</label>
+              <select id="union-category-select" onchange="updateCompanyUnion(this.value)" style="padding:5px 8px; font-size:11.5px;"></select>
+              <div id="union-contact-hint" style="font-size:10.5px; color:var(--blue-800); font-weight:600; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+            </div>
+
+            <div>
+              <label class="field-label">Posição do Sindicato</label>
+              <select id="union-status-select" onchange="updateCompanyUnionStatus(this.value)" style="padding:5px 8px; font-size:11.5px; font-weight:700; background:#fffbeb; border-color:#fcd34d; color:#92400e;">
+                <option value="mantem_cct">Mantém CCT Atual</option>
+                <option value="acordo_individual">Aceita Acordo Individual</option>
+                <option value="exige_act">Exige Acordo Coletivo (ACT)</option>
+                <option value="aguardando_database">Em Negociação</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCO 2: ESCALA ATUAL -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-title">
+          <span class="step-badge today">HOJE</span>
+          <div>
+            <h2>Escala Atual — Equipe e Horário Praticado Hoje</h2>
+            <p>Colaboradores puxados do arquivo e o horário atual que a empresa utiliza</p>
+          </div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openModal('modal-add-employee')">
+            + Adicionar Funcionário
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:10px; padding:10px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px;">
+            <div>
+              <span style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase; display:block; margin-bottom:4px;">Dias Trabalhados Hoje:</span>
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                <label class="day-chip"><input type="checkbox" class="today-day-cb" value="0" checked onchange="updateTodayConfig()"><span>Seg</span></label>
+                <label class="day-chip"><input type="checkbox" class="today-day-cb" value="1" checked onchange="updateTodayConfig()"><span>Ter</span></label>
+                <label class="day-chip"><input type="checkbox" class="today-day-cb" value="2" checked onchange="updateTodayConfig()"><span>Qua</span></label>
+                <label class="day-chip"><input type="checkbox" class="today-day-cb" value="3" checked onchange="updateTodayConfig()"><span>Qui</span></label>
+                <label class="day-chip"><input type="checkbox" class="today-day-cb" value="4" checked onchange="updateTodayConfig()"><span>Sex</span></label>
+                <label class="day-chip"><input type="checkbox" class="today-day-cb" value="5" checked onchange="updateTodayConfig()"><span>Sáb</span></label>
+                <label class="day-chip"><input type="checkbox" class="today-day-cb" value="6" onchange="updateTodayConfig()"><span>Dom</span></label>
+              </div>
+            </div>
+
+            <div>
+              <span style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase; display:block; margin-bottom:4px;">Horário Praticado Hoje (Aplicar p/ Todos):</span>
+              <div class="time-group-inline">
+                <div>
+                  <span style="display:block; font-size:9px; color:#64748b; font-weight:700;">Entrada</span>
+                  <input type="time" id="today-in1" class="time-mini" onchange="updateTodayTimeParts()">
+                </div>
+                <span class="time-sep" style="margin-top:12px;">-</span>
+                <div>
+                  <span style="display:block; font-size:9px; color:#64748b; font-weight:700;">Saída Int.</span>
+                  <input type="time" id="today-out1" class="time-mini" onchange="updateTodayTimeParts()">
+                </div>
+                <span class="time-sep" style="margin-top:12px;">/</span>
+                <div>
+                  <span style="display:block; font-size:9px; color:#64748b; font-weight:700;">Retorno</span>
+                  <input type="time" id="today-in2" class="time-mini" onchange="updateTodayTimeParts()">
+                </div>
+                <span class="time-sep" style="margin-top:12px;">-</span>
+                <div>
+                  <span style="display:block; font-size:9px; color:#64748b; font-weight:700;">Saída Final</span>
+                  <input type="time" id="today-out2" class="time-mini" onchange="updateTodayTimeParts()">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="today-week-calendar"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:65px;">Código</th>
+                <th>Nome do Funcionário</th>
+                <th style="width:275px;">Dias Trabalhados Hoje</th>
+                <th style="width:335px;">Horário Praticado Hoje (Ent. / Int. / Saída)</th>
+                <th style="width:105px; text-align:center;">Soma Semanal</th>
+                <th style="width:115px;">Cor na Escala</th>
+                <th class="no-print" style="width:60px; text-align:right;">Remover</th>
+              </tr>
+            </thead>
+            <tbody id="employees-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCO 3: OPÇÕES DE ESCALA 5x2 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-title">
+          <span class="step-badge options">5x2</span>
+          <div>
+            <h2>Opções de Escala 5x2 — Criação Livre & Quadro Mensal</h2>
+            <p>Clique em qualquer dia do Quadro Mensal para alterar folgas individuais ou use "+ Criar Nova Opção de Escala"</p>
+          </div>
+        </div>
+        <div class="no-print" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:5px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:3px 8px;">
+            <span style="font-size:11px; font-weight:700; color:#475569;">Etapa Lei 5x2:</span>
+            <select id="legal-stage-select" onchange="changeLegalStage(this.value)" style="width:auto; border:none; background:transparent; font-weight:800; font-size:11.5px; padding:2px 4px; color:#0f172a;">
+              <option value="2026_42h">Etapa 1 (16/12/2026): Máx. 42h/sem • Div. 210</option>
+              <option value="2027_40h">Etapa 2 (16/12/2027): Máx. 40h/sem • Div. 200</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:3px 8px;">
+            <span style="font-size:11px; font-weight:700; color:#475569;">Mês Base:</span>
+            <select id="global-month-select" onchange="changeGlobalMonth(this.value)" style="width:auto; border:none; background:transparent; font-weight:800; font-size:11.5px; padding:2px 4px;">
+              <option value="2026-10">Novembro / 2026</option>
+              <option value="2026-11" selected>Dezembro / 2026</option>
+              <option value="2027-0">Janeiro / 2027</option>
+              <option value="2027-1">Fevereiro / 2027</option>
+              <option value="2027-2">Março / 2027</option>
+              <option value="2027-3">Abril / 2027</option>
+              <option value="2027-4">Maio / 2027</option>
+              <option value="2027-5">Junho / 2027</option>
+              <option value="2027-6">Julho / 2027</option>
+              <option value="2027-7">Agosto / 2027</option>
+              <option value="2027-8">Setembro / 2027</option>
+              <option value="2027-9">Outubro / 2027</option>
+              <option value="2027-10">Novembro / 2027</option>
+              <option value="2027-11">Dezembro / 2027</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="regenerateDefaultOptions()">
+            ↻ Gerar Sugestão Automática
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openOptionEditorModal(null)">
+            + Criar Nova Opção de Escala
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="background:var(--slate-50); border:1px solid var(--slate-300); border-radius:10px; padding:12px 16px; display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px; align-items:center;">
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+              <strong style="font-size:12px; color:#0f172a;">Dias em que a Empresa NÃO Pode Fechar</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearMustOpenDays()" style="padding:2px 7px; font-size:10px;">Limpar</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:6px;">
+              <label class="day-chip"><input type="checkbox" class="must-open-day" value="0" onchange="updateOperatingDays()"><span>Seg</span></label>
+              <label class="day-chip"><input type="checkbox" class="must-open-day" value="1" onchange="updateOperatingDays()"><span>Ter</span></label>
+              <label class="day-chip"><input type="checkbox" class="must-open-day" value="2" onchange="updateOperatingDays()"><span>Qua</span></label>
+              <label class="day-chip"><input type="checkbox" class="must-open-day" value="3" onchange="updateOperatingDays()"><span>Qui</span></label>
+              <label class="day-chip"><input type="checkbox" class="must-open-day" value="4" onchange="updateOperatingDays()"><span>Sex</span></label>
+              <label class="day-chip"><input type="checkbox" class="must-open-day" value="5" onchange="updateOperatingDays()"><span>Sáb</span></label>
+              <label class="day-chip"><input type="checkbox" class="must-open-day" value="6" onchange="updateOperatingDays()"><span>Dom</span></label>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+              <strong style="font-size:12px; color:#0f172a;">Dias em que a Empresa JÁ Fecha</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearClosedDays()" style="padding:2px 7px; font-size:10px;">Limpar</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:6px;">
+              <label class="day-chip closed-chip"><input type="checkbox" class="closed-day" value="0" onchange="updateOperatingDays()"><span>Seg</span></label>
+              <label class="day-chip closed-chip"><input type="checkbox" class="closed-day" value="1" onchange="updateOperatingDays()"><span>Ter</span></label>
+              <label class="day-chip closed-chip"><input type="checkbox" class="closed-day" value="2" onchange="updateOperatingDays()"><span>Qua</span></label>
+              <label class="day-chip closed-chip"><input type="checkbox" class="closed-day" value="3" onchange="updateOperatingDays()"><span>Qui</span></label>
+              <label class="day-chip closed-chip"><input type="checkbox" class="closed-day" value="4" onchange="updateOperatingDays()"><span>Sex</span></label>
+              <label class="day-chip closed-chip"><input type="checkbox" class="closed-day" value="5" onchange="updateOperatingDays()"><span>Sáb</span></label>
+              <label class="day-chip closed-chip"><input type="checkbox" class="closed-day" value="6" onchange="updateOperatingDays()"><span>Dom</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div id="union-alert-banner"></div>
+        <div style="display:flex; flex-direction:column; gap:14px;" id="options-cards-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Colar Texto / Código HTML -->
+  <div id="modal-paste-sofolha" class="modal-backdrop no-print">
+    <div class="modal-box" style="max-width:580px;">
+      <div style="background:var(--navy-900); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:14px;">Importar Colando Texto ou Código do SóFolha</strong>
+        <button type="button" onclick="closeModal('modal-paste-sofolha')" style="background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer;">✕</button>
+      </div>
+      <form onsubmit="submitPastedSofolha(event)" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+        <p style="font-size:12px; color:#475569;">
+          Abra o <strong>func.HTM</strong> no navegador, aperte <strong>Ctrl + A</strong> e <strong>Ctrl + C</strong>, depois cole abaixo:
+        </p>
+        <textarea id="paste-sofolha-textarea" rows="8" required placeholder="Cole aqui o texto ou HTML do relatório SóFolha..."></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-paste-sofolha')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Importar Agora</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nova Empresa -->
+  <div id="modal-new-company" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div style="background:var(--navy-900); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:14px;">Nova Empresa</strong>
+        <button type="button" onclick="closeModal('modal-new-company')" style="background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer;">✕</button>
+      </div>
+      <form onsubmit="submitNewCompany(event)" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label class="field-label">Razão Social *</label>
+          <input type="text" id="new-comp-name" required placeholder="Ex: COMERCIAL PRUDENTE LTDA">
+        </div>
+        <div>
+          <label class="field-label">CNPJ</label>
+          <input type="text" id="new-comp-cnpj" placeholder="00.000.000/0001-00">
+        </div>
+        <div>
+          <label class="field-label">Sindicato</label>
+          <select id="new-comp-union"></select>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-new-company')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Criar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Adicionar Funcionário -->
+  <div id="modal-add-employee" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div style="background:var(--navy-900); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:14px;">Adicionar Funcionário</strong>
+        <button type="button" onclick="closeModal('modal-add-employee')" style="background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer;">✕</button>
+      </div>
+      <form onsubmit="submitNewEmployee(event)" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:grid; grid-template-columns:1fr 2.5fr; gap:10px;">
+          <div>
+            <label class="field-label">Código</label>
+            <input type="text" id="new-emp-code" placeholder="140">
+          </div>
+          <div>
+            <label class="field-label">Nome Completo *</label>
+            <input type="text" id="new-emp-name" required placeholder="Nome do funcionário">
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-employee')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Criar ou Editar Opção de Escala 5x2 -->
+  <div id="modal-option-editor" class="modal-backdrop no-print">
+    <div class="modal-box" style="max-width:780px; max-height:92vh; overflow-y:auto;">
+      <div style="background:#0056b3; color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+        <strong id="opt-editor-modal-title" style="font-size:14px;">Criar Nova Opção de Escala 5x2</strong>
+        <button type="button" onclick="closeModal('modal-option-editor')" style="background:none; border:none; color:#e0f2fe; font-size:16px; cursor:pointer;">✕</button>
+      </div>
+      <form onsubmit="submitOptionEditor(event)" style="padding:18px; display:flex; flex-direction:column; gap:14px;">
+        <input type="hidden" id="opt-edit-id" value="">
+
+        <div style="display:grid; grid-template-columns: 2.5fr 1fr; gap:10px;">
+          <div>
+            <label class="field-label">Título da Faixa Azul *</label>
+            <input type="text" id="opt-edit-title" required placeholder="Ex: OPÇÃO 1 - FOLGAS NO DOMINGO E NA SEGUNDA - EMPRESA OPTA POR FECHAR ESTES DOIS DIAS">
+          </div>
+          <div>
+            <label class="field-label">Quadro Mensal (Rodízio de Domingos)</label>
+            <select id="opt-edit-sunday-rot" onchange="runModalLiveLegalValidation()">
+              <option value="none">Escala Fixa no Mês (Sem rodízio dom.)</option>
+              <option value="1per2Weeks">Quinzenal Mulheres (Art. 386 CLT — 1 Dom. a cada 2 sem.)</option>
+              <option value="1per3Weeks">Comércio (Lei 10.101/00 — 1 Dom. a cada 3 sem.)</option>
+              <option value="1perMonth">Geral (Port. MTE 2.041/26 — 1 Dom. a cada 4 sem.)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:12px; color:#0f172a;">Dias de Folga de Cada Colaborador (Mínimo 2 folgas/semana — EC 141/2026)</strong>
+          </div>
+          <div id="opt-edit-emp-days" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <strong style="font-size:12px; color:#0f172a;">Horário de Trabalho por Dia (Bloco Verde)</strong>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+              <input type="time" id="opt-quick-in1" value="14:50" title="Entrada" style="width:78px; padding:4px 5px; font-size:11px;">
+              <span style="color:#94a3b8; font-weight:700;">-</span>
+              <input type="time" id="opt-quick-out1" value="17:00" title="Saída Intervalo" style="width:78px; padding:4px 5px; font-size:11px;">
+              <span style="color:#94a3b8; font-weight:700;">/</span>
+              <input type="time" id="opt-quick-in2" value="18:00" title="Retorno Intervalo" style="width:78px; padding:4px 5px; font-size:11px;">
+              <span style="color:#94a3b8; font-weight:700;">-</span>
+              <input type="time" id="opt-quick-out2" value="23:00" title="Saída Final" style="width:78px; padding:4px 5px; font-size:11px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="applyQuickTimeToOpenDays()">Aplicar nos dias abertos</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;" id="opt-edit-day-schedules"></div>
+        </div>
+
+        <!-- Painel de Auditoria Legal em Tempo Real no Modal -->
+        <div id="modal-live-legal-audit"></div>
+
+        <!-- Trava de Segurança quando houver infração grave -->
+        <div id="modal-legal-lock-box" style="display:none; background:#fef2f2; border:1.5px solid #dc2626; border-radius:8px; padding:10px 12px;">
+          <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:11.5px; color:#991b1b; font-weight:700;">
+            <input type="checkbox" id="opt-legal-override-cb" style="width:16px; height:16px; margin-top:2px; flex-shrink:0;">
+            <span>Ciente do risco trabalhista (EC 141/2026, Portaria MTE 2.041/2026 e CLT): autorizo salvar esta simulação apenas para estudo interno, sabendo que há irregularidades bloqueadas pela lei.</span>
+          </label>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-option-editor')">Cancelar</button>
+          <button type="submit" id="btn-save-option-editor" class="btn btn-primary">Salvar Opção</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Folgas Individuais de um Dia Específico no Calendário Mensal -->
+  <div id="modal-month-day-editor" class="modal-backdrop no-print">
+    <div class="modal-box" style="max-width:440px;">
+      <div style="background:#0056b3; color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+        <strong id="month-day-modal-title" style="font-size:14px;">Editar Dia do Mês</strong>
+        <button type="button" onclick="closeModal('modal-month-day-editor')" style="background:none; border:none; color:#e0f2fe; font-size:16px; cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="md-edit-opt-id" value="">
+        <input type="hidden" id="md-edit-date-key" value="">
+        <p style="font-size:12px; color:#475569;">
+          Marque quem estará de <strong>FOLGA</strong> neste dia específico (os desmarcados estarão <strong>TRABALHANDO</strong>):
+        </p>
+        <div id="md-edit-emp-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetMonthDayOverride()">Restaurar Padrão</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal('modal-month-day-editor')">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="saveMonthDayOverride()">Aplicar no Dia</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const UNION_CATALOG = [
+      { id: 'comercio', label: 'Comércio Varejista (Sincomerciários / Sincomercio Prudente)', contact: '(18) 3221-8366 / (18) 3221-0054' },
+      { id: 'advogados', label: 'Sociedades de Advogados (SINSA)', contact: '(11) 3104-8402' },
+      { id: 'representantes', label: 'Representantes Comerciais / Agentes Autônomos (SEAAC / SIRCESP)', contact: '(18) 3223-4625 / (18) 99652-0249' },
+      { id: 'clubes_academias', label: 'Clubes Esportivos e Academias (SINDESPORTE / SINDI CLUBES)', contact: '(18) 3222-5027' },
+      { id: 'dedetizadoras', label: 'Controle de Pragas / Asseio (FEMACO / SINDPRAG / SIEMACO)', contact: '(18) 3222-5941 / (11) 3876-4015' },
+      { id: 'bares_hoteis', label: 'Bares, Restaurantes e Hospedagem (SINTHOGASTRO-PPR / SINHORES)', contact: '(18) 3222-3252 / (18) 3222-8700' },
+      { id: 'escolas', label: 'Escolas / Estabelecimentos de Ensino (SINTEEPP / FEPESP / SIEEESP)', contact: '(18) 3222-6422 / (11) 5583-5500' },
+      { id: 'moveis_tapecaria', label: 'Indústria de Móveis e Tapeçaria (SINTRACOM Prudente)', contact: '(18) 3222-4044' },
+      { id: 'construcao_civil', label: 'Construção Civil (SINTRACOM / SINDUSCON Prudente)', contact: '(18) 3222-4044' },
+      { id: 'transportes', label: 'Transportes de Cargas / Motoristas (SINTRATTEPP)', contact: '(18) 99813-1723 / (18) 3344-3108' },
+      { id: 'contabilidade', label: 'Contabilidade / Assessoramento (SEAAC / SESCON-SP)', contact: '(18) 3223-4625 / (18) 3223-2945' },
+      { id: 'condominios', label: 'Condomínios e Edifícios (SEETH Prudente / SINDICOND)', contact: '(18) 3222-5941 / (11) 3104-6444' },
+      { id: 'metalurgicos', label: 'Metalúrgicos / Serralheria (Sind. Metalúrgicos Prudente / SINDIFUPI / SINAFER)', contact: '(18) 3221-3832 / (11) 3273-8000' },
+      { id: 'outros', label: 'Outra Categoria / Não Identificado', contact: 'Consultar CCT no Sistema Mediador MTE' }
+    ];
+
+    const MONTH_OPTIONS = [
+      { key: '2026-10', label: 'NOVEMBRO / 2026', year: 2026, month: 10 },
+      { key: '2026-11', label: 'DEZEMBRO / 2026', year: 2026, month: 11 },
+      { key: '2027-0', label: 'JANEIRO / 2027', year: 2027, month: 0 },
+      { key: '2027-1', label: 'FEVEREIRO / 2027', year: 2027, month: 1 },
+      { key: '2027-2', label: 'MARÇO / 2027', year: 2027, month: 2 },
+      { key: '2027-3', label: 'ABRIL / 2027', year: 2027, month: 3 },
+      { key: '2027-4', label: 'MAIO / 2027', year: 2027, month: 4 },
+      { key: '2027-5', label: 'JUNHO / 2027', year: 2027, month: 5 },
+      { key: '2027-6', label: 'JULHO / 2027', year: 2027, month: 6 },
+      { key: '2027-7', label: 'AGOSTO / 2027', year: 2027, month: 7 },
+      { key: '2027-8', label: 'SETEMBRO / 2027', year: 2027, month: 8 },
+      { key: '2027-9', label: 'OUTUBRO / 2027', year: 2027, month: 9 },
+      { key: '2027-10', label: 'NOVEMBRO / 2027', year: 2027, month: 10 },
+      { key: '2027-11', label: 'DEZEMBRO / 2027', year: 2027, month: 11 }
+    ];
+
+    const EMP_PALETTE = [
+      '#d97cf2',
+      '#0b4da2',
+      '#f7d046',
+      '#f97316',
+      '#06b6d4',
+      '#ec4899',
+      '#8b5cf6',
+      '#14b8a6'
+    ];
+
+    const state = {
+      companies: [],
+      activeCompanyId: null,
+      mustOpenDays: [],
+      closedDays: [],
+      todayDays: [0, 1, 2, 3, 4, 5],
+      todayIn1: '',
+      todayOut1: '',
+      todayIn2: '',
+      todayOut2: '',
+      selectedMonthKey: '2026-11',
+      legalStage: '2026_42h',
+      customOptions: []
+    };
+
+    function getActiveCompany() {
+      return state.companies.find(c => c.id === state.activeCompanyId) || null;
+    }
+
+    function normalizeText(str) {
+      return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+    }
+
+    function detectUnionId(rawText) {
+      const norm = normalizeText(rawText);
+      const map = [
+        { id: 'bares_hoteis', keys: ['BARES', 'HOTEIS', 'RESTAURANTES', 'SINTHOGASTRO', 'SINHORES', 'GASTRONOMIA'] },
+        { id: 'comercio', keys: ['COMERCIO', 'COMERCIARIOS', 'SINCOMERCIO', 'VAREJISTA'] },
+        { id: 'contabilidade', keys: ['SESCON', 'CONTABIL', 'CONTABEIS'] },
+        { id: 'representantes', keys: ['SEAAC', 'REPRESENTANTES', 'AGENTES AUTONOMOS', 'ASSESSORAMENTO'] },
+        { id: 'construcao_civil', keys: ['CONSTRUCAO', 'SINDUSCON'] },
+        { id: 'moveis_tapecaria', keys: ['MOBILIARIO', 'MOVEIS', 'TAPECARIA', 'SINTRACOM'] },
+        { id: 'condominios', keys: ['CONDOMINIO', 'EDIFICIO', 'SEETH', 'SINDICOND'] },
+        { id: 'dedetizadoras', keys: ['PRAGAS', 'DEDETIZ', 'ASSEIO', 'SIEMACO', 'FEMACO', 'SINDPRAG'] },
+        { id: 'transportes', keys: ['TRANSPORTE', 'MOTORISTA', 'SINTRATTEPP', 'CARGA'] },
+        { id: 'metalurgicos', keys: ['METALURG', 'SERRALHERIA', 'SINDIFUPI', 'SINAFER'] },
+        { id: 'escolas', keys: ['ENSINO', 'ESCOLA', 'PROFESSOR', 'SINTEEPP', 'FEPESP', 'SIEEESP'] },
+        { id: 'clubes_academias', keys: ['CLUBE', 'ACADEMIA', 'SINDESPORTE', 'ESPORTIVO'] },
+        { id: 'advogados', keys: ['ADVOGADO', 'SINSA'] }
+      ];
+      for (const item of map) {
+        if (item.keys.some(k => norm.includes(k))) return item.id;
+      }
+      return 'outros';
+    }
+
+    // =========================================================================
+    // CÁLCULO DE HORAS DIÁRIAS E SEMANAIS
+    // =========================================================================
+    function timeStrToMins(tStr) {
+      if (!tStr || !tStr.includes(':')) return null;
+      const parts = tStr.split(':');
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function calcDailyMinutesFromParts(in1, out1, in2, out2) {
+      const mIn1 = timeStrToMins(in1);
+      const mOut1 = timeStrToMins(out1);
+      const mIn2 = timeStrToMins(in2);
+      const mOut2 = timeStrToMins(out2);
+
+      let total = 0;
+      if (mIn1 !== null && mOut1 !== null) {
+        total += mOut1 >= mIn1 ? (mOut1 - mIn1) : (mOut1 + 1440 - mIn1);
+      }
+      if (mIn2 !== null && mOut2 !== null) {
+        total += mOut2 >= mIn2 ? (mOut2 - mIn2) : (mOut2 + 1440 - mIn2);
+      }
+      if (mIn1 !== null && mOut1 === null && mIn2 === null && mOut2 !== null) {
+        total += mOut2 >= mIn1 ? (mOut2 - mIn1) : (mOut2 + 1440 - mIn1);
+      }
+      return total;
+    }
+
+    function parseScheduleStringToMinutes(schedStr) {
+      if (!schedStr) return 0;
+      const clean = schedStr.replace(/\(.*?\)/g, '');
+      if (/FECHADO/i.test(clean)) return 0;
+
+      const regex = /(\d{1,2}):(\d{2})\s*(?:-|às|as|a)\s*(\d{1,2}):(\d{2})/gi;
+      let match;
+      let totalMinutes = 0;
+
+      while ((match = regex.exec(clean)) !== null) {
+        const startMins = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+        const endMins = parseInt(match[3], 10) * 60 + parseInt(match[4], 10);
+        if (!isNaN(startMins) && !isNaN(endMins)) {
+          totalMinutes += endMins >= startMins ? (endMins - startMins) : (endMins + 1440 - startMins);
+        }
+      }
+      return totalMinutes;
+    }
+
+    function parseSchedulePartsFromString(schedStr) {
+      if (!schedStr || /FECHADO/i.test(schedStr)) {
+        return { closed: true, in1: '16:00', out1: '17:00', in2: '18:00', out2: '23:00' };
+      }
+      const regex = /(\d{1,2}:\d{2})\s*(?:-|às|as|a)\s*(\d{1,2}:\d{2})/gi;
+      const matches = [];
+      let m;
+      while ((m = regex.exec(schedStr)) !== null) {
+        matches.push([m[1].padStart(5, '0'), m[2].padStart(5, '0')]);
+      }
+      if (matches.length >= 2) {
+        return { closed: false, in1: matches[0][0], out1: matches[0][1], in2: matches[1][0], out2: matches[1][1] };
+      }
+      if (matches.length === 1) {
+        return { closed: false, in1: matches[0][0], out1: '', in2: '', out2: matches[0][1] };
+      }
+      return { closed: false, in1: '16:00', out1: '17:00', in2: '18:00', out2: '23:00' };
+    }
+
+    function formatSchedulePartsToString(closed, in1, out1, in2, out2) {
+      if (closed) return 'FECHADO';
+      if (in1 && out1 && in2 && out2) return `${in1} - ${out1}/${in2} - ${out2}`;
+      if (in1 && out2) return `${in1} - ${out2}`;
+      if (in1 && out1) return `${in1} - ${out1}`;
+      return 'FECHADO';
+    }
+
+    function getScheduleVisualSplit(schedStr) {
+      if (!schedStr || /FECHADO/i.test(schedStr)) {
+        return { isClosed: true, workText: 'FOLGA', breakText: '' };
+      }
+      const parts = parseSchedulePartsFromString(schedStr);
+      if (parts.in1 && parts.out2 && parts.out1 && parts.in2) {
+        return {
+          isClosed: false,
+          workText: `${parts.in1} - ${parts.out2}`,
+          breakText: `${parts.out1} - ${parts.in2}`
+        };
+      }
+      if (parts.in1 && parts.out2) {
+        return { isClosed: false, workText: `${parts.in1} - ${parts.out2}`, breakText: 'Sem int.' };
+      }
+      return { isClosed: false, workText: schedStr, breakText: '' };
+    }
+
+    function formatMinsAsHoursTag(totalMins) {
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}h`;
+    }
+
+    function formatMinsAsHHMM(totalMins) {
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function calculateEmployeeWeeklyHours(emp) {
+      const daysCount = Array.isArray(emp.todayDays) ? emp.todayDays.length : 0;
+      const dailyMins = calcDailyMinutesFromParts(emp.in1, emp.out1, emp.in2, emp.out2);
+      if (dailyMins <= 0 || daysCount === 0) return '00:00h';
+      return formatMinsAsHoursTag(dailyMins * daysCount);
+    }
+
+    // =========================================================================
+    // LEITOR UNIVERSAL DE RELATÓRIOS SÓFOLHA (.HTM / TEXTO COLADO)
+    // =========================================================================
+    function decodeNamedEntities(str) {
+      return (str || '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&aacute;/gi, 'á').replace(/&Aacute;/gi, 'Á')
+        .replace(/&atilde;/gi, 'ã').replace(/&Atilde;/gi, 'Ã')
+        .replace(/&acirc;/gi, 'â').replace(/&Acirc;/gi, 'Â')
+        .replace(/&eacute;/gi, 'é').replace(/&Eacute;/gi, 'É')
+        .replace(/&ecirc;/gi, 'ê').replace(/&Ecirc;/gi, 'Ê')
+        .replace(/&iacute;/gi, 'í').replace(/&Iacute;/gi, 'Í')
+        .replace(/&oacute;/gi, 'ó').replace(/&Oacute;/gi, 'Ó')
+        .replace(/&otilde;/gi, 'õ').replace(/&Otilde;/gi, 'Õ')
+        .replace(/&ocirc;/gi, 'ô').replace(/&Ocirc;/gi, 'Ô')
+        .replace(/&uacute;/gi, 'ú').replace(/&Uacute;/gi, 'Ú')
+        .replace(/&ccedil;/gi, 'ç').replace(/&Ccedil;/gi, 'Ç');
+    }
+
+    function parseBasicSofolhaContent(rawContent, fileName) {
+      const cleaned = decodeNamedEntities(rawContent)
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<[^>]+>/g, '\n');
+
+      const lines = cleaned
+        .split(/\r?\n/)
+        .map(l => l.replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+
+      let razaoSocial = '';
+      let cnpj = '';
+      let sindicatoRaw = '';
+      const employees = [];
+      const seenCodes = new Set();
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const norm = normalizeText(line);
+
+        if (!razaoSocial && norm.startsWith('RAZAO SOCIAL')) {
+          const inline = line.replace(/^Raz[aã]o Social\s*:\s*/i, '').trim();
+          razaoSocial = inline || (lines[i + 1] || '');
+        }
+
+        if (!cnpj && (norm.startsWith('CNPJ/CEI') || norm.startsWith('CNPJ'))) {
+          const inline = line.replace(/^CNPJ(?:\/CEI)?\s*:\s*/i, '').trim();
+          if (/\d{2}\.\d{3}\.\d{3}/.test(inline)) {
+            cnpj = inline;
+          } else if (lines[i + 1] && /\d{2}\.\d{3}\.\d{3}/.test(lines[i + 1])) {
+            cnpj = lines[i + 1];
+          }
+        }
+
+        if (!sindicatoRaw && norm.startsWith('SINDICATO')) {
+          sindicatoRaw = line.replace(/^Sindicato\s*:\s*/i, '').trim();
+        }
+
+        if (/^Func\.?\s*:/i.test(line)) {
+          let funcStr = line.replace(/^Func\.?\s*:\s*/i, '').trim();
+          if (!funcStr && lines[i + 1]) {
+            funcStr = lines[i + 1].trim();
+          }
+          const match = funcStr.match(/^(\d+)\s*-\s*(.+)$/);
+          if (match) {
+            const code = match[1].trim();
+            const name = match[2].trim();
+            if (!seenCodes.has(code)) {
+              seenCodes.add(code);
+              let detectedGender = 'M';
+              for (let j = i + 1; j < Math.min(i + 15, lines.length); j++) {
+                if (/^Func\.?\s*:/i.test(lines[j])) break;
+                if (/Sexo\s*:\s*FEMININO/i.test(lines[j])) {
+                  detectedGender = 'F';
+                  break;
+                }
+              }
+              employees.push({
+                id: `emp_${Date.now()}_${code}_${Math.random().toString(36).slice(2, 5)}`,
+                code,
+                name,
+                gender: detectedGender,
+                todayDays: [...state.todayDays],
+                in1: state.todayIn1 || '',
+                out1: state.todayOut1 || '',
+                in2: state.todayIn2 || '',
+                out2: state.todayOut2 || ''
+              });
+            }
+          }
+        }
+      }
+
+      if (!razaoSocial) {
+        razaoSocial = (fileName || 'EMPRESA IMPORTADA').replace(/\.(htm|html|txt)$/i, '').toUpperCase();
+      }
+
+      return {
+        id: `comp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: razaoSocial,
+        cnpj: cnpj || 'Não informado',
+        unionId: detectUnionId(sindicatoRaw + ' ' + razaoSocial),
+        unionStatus: 'mantem_cct',
+        employees
+      };
+    }
+
+    function applyParsedCompany(comp, sourceLabel) {
+      if (!comp.employees.length) {
+        showToast(`Nenhum funcionário localizado em "${sourceLabel}".`, 'warn');
+        return;
+      }
+      const existingIdx = state.companies.findIndex(
+        c => (c.cnpj !== 'Não informado' && c.cnpj === comp.cnpj) || c.name === comp.name
+      );
+      if (existingIdx >= 0) {
+        state.companies[existingIdx] = comp;
+      } else {
+        state.companies.push(comp);
+      }
+      state.activeCompanyId = comp.id;
+      regenerateDefaultOptions();
+      showToast(`Importado: ${comp.name} (${comp.employees.length} funcionários)!`, 'success');
+    }
+
+    function handleFileInputEvent(inputEl) {
+      if (inputEl && inputEl.files && inputEl.files.length) {
+        processFilesList(inputEl.files);
+        inputEl.value = '';
+      }
+    }
+
+    function processFilesList(files) {
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          let text = '';
+          const buf = e.target.result;
+          try {
+            const utf8 = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+            text = utf8;
+          } catch (_) {
+            text = new TextDecoder('windows-1252').decode(buf);
+          }
+          const comp = parseBasicSofolhaContent(text, file.name);
+          applyParsedCompany(comp, file.name);
+        };
+        reader.onerror = function() {
+          showToast(`Erro ao ler o arquivo "${file.name}".`, 'error');
+        };
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function submitPastedSofolha(e) {
+      e.preventDefault();
+      const raw = document.getElementById('paste-sofolha-textarea').value;
+      const comp = parseBasicSofolhaContent(raw, 'Relatório Colado');
+      closeModal('modal-paste-sofolha');
+      document.getElementById('paste-sofolha-textarea').value = '';
+      applyParsedCompany(comp, 'Texto Colado');
+    }
+
+    function initApp() {
+      populateUnionSelects();
+
+      const dropzone = document.getElementById('dropzone');
+      if (dropzone) {
+        ['dragenter', 'dragover'].forEach(evt => {
+          dropzone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.add('dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          dropzone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.remove('dragover');
+          });
+        });
+        dropzone.addEventListener('drop', e => {
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            processFilesList(e.dataTransfer.files);
+          }
+        });
+      }
+
+      regenerateDefaultOptions();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    // =========================================================================
+    // CONTROLES DA EMPRESA, SINDICATO E ESCALA DE HOJE
+    // =========================================================================
+    function populateUnionSelects() {
+      const html = UNION_CATALOG.map(u => `<option value="${u.id}">${u.label}</option>`).join('');
+      document.getElementById('union-category-select').innerHTML = html;
+      document.getElementById('new-comp-union').innerHTML = html;
+    }
+
+    function selectCompany(id) {
+      state.activeCompanyId = id;
+      regenerateDefaultOptions();
+    }
+
+    function clearAllCompanies() {
+      state.companies = [];
+      state.activeCompanyId = null;
+      regenerateDefaultOptions();
+      showToast('Lista limpa.', 'info');
+    }
+
+    function updateCompanyUnion(unionId) {
+      const comp = getActiveCompany();
+      if (!comp) return;
+      comp.unionId = unionId;
+      renderAll();
+    }
+
+    function updateCompanyUnionStatus(status) {
+      const comp = getActiveCompany();
+      if (!comp) return;
+      comp.unionStatus = status;
+      renderOptionsSection();
+    }
+
+    function updateTodayConfig() {
+      state.todayDays = Array.from(document.querySelectorAll('.today-day-cb:checked')).map(cb => Number(cb.value));
+      const comp = getActiveCompany();
+      if (comp && comp.employees) {
+        comp.employees.forEach(emp => {
+          emp.todayDays = [...state.todayDays];
+        });
+      }
+      renderAll();
+    }
+
+    function updateTodayTimeParts() {
+      state.todayIn1 = document.getElementById('today-in1').value;
+      state.todayOut1 = document.getElementById('today-out1').value;
+      state.todayIn2 = document.getElementById('today-in2').value;
+      state.todayOut2 = document.getElementById('today-out2').value;
+
+      const comp = getActiveCompany();
+      if (comp && comp.employees) {
+        comp.employees.forEach(emp => {
+          emp.in1 = state.todayIn1;
+          emp.out1 = state.todayOut1;
+          emp.in2 = state.todayIn2;
+          emp.out2 = state.todayOut2;
+        });
+      }
+      renderAll();
+    }
+
+    function toggleEmpTodayDay(empId, dayIdx) {
+      const comp = getActiveCompany();
+      const emp = comp?.employees.find(e => e.id === empId);
+      if (!emp) return;
+      if (!emp.todayDays) emp.todayDays = [...state.todayDays];
+      if (emp.todayDays.includes(dayIdx)) {
+        emp.todayDays = emp.todayDays.filter(d => d !== dayIdx);
+      } else {
+        emp.todayDays.push(dayIdx);
+      }
+      renderAll();
+    }
+
+    function updateEmpTodayTimePart(empId, field, value) {
+      const comp = getActiveCompany();
+      const emp = comp?.employees.find(e => e.id === empId);
+      if (!emp) return;
+      emp[field] = value;
+
+      const badgeEl = document.getElementById(`emp-weekly-sum-${empId}`);
+      if (badgeEl) {
+        badgeEl.textContent = calculateEmployeeWeeklyHours(emp);
+      }
+    }
+
+    function removeEmployee(empId) {
+      const comp = getActiveCompany();
+      if (!comp) return;
+      comp.employees = comp.employees.filter(e => e.id !== empId);
+      regenerateDefaultOptions();
+    }
+
+    function changeGlobalMonth(monthKey) {
+      state.selectedMonthKey = monthKey;
+      renderOptionsSection();
+    }
+
+    function changeLegalStage(stage) {
+      state.legalStage = stage;
+      renderOptionsSection();
+    }
+
+    function toggleEmpGender(empId) {
+      const comp = getActiveCompany();
+      const emp = comp?.employees.find(e => e.id === empId);
+      if (!emp) return;
+      emp.gender = emp.gender === 'F' ? 'M' : 'F';
+      renderAll();
+    }
+
+    // =========================================================================
+    // MOTOR DE CONFORMIDADE LEGAL — NOVA LEI ESCALA 5x2 (EC 141/2026 & PORT. MTE 2.041/2026)
+    // =========================================================================
+    function getLegalStageConfig() {
+      if (state.legalStage === '2027_40h') {
+        return {
+          code: '2027_40h',
+          label: 'Etapa 2 (A partir de 16/12/2027)',
+          maxWeeklyMins: 40 * 60, // 40:00h
+          maxRegularDailyMins: 8 * 60, // 08:00h
+          maxAbsoluteDailyMins: 10 * 60, // 10:00h (Art. 59 CLT)
+          divisor: 200
+        };
+      }
+      return {
+        code: '2026_42h',
+        label: 'Etapa 1 (16/12/2026 a 15/12/2027)',
+        maxWeeklyMins: 42 * 60, // 42:00h
+        maxRegularDailyMins: 8 * 60 + 24, // 08:24h (Portaria MTE 2.041/2026)
+        maxAbsoluteDailyMins: 10 * 60, // 10:00h (Art. 59 CLT)
+        divisor: 210
+      };
+    }
+
+    function parseIntervalMinutesFromSched(schedStr) {
+      const parts = parseSchedulePartsFromString(schedStr);
+      if (parts.closed || !parts.out1 || !parts.in2) return 0;
+      const mOut1 = timeStrToMins(parts.out1);
+      const mIn2 = timeStrToMins(parts.in2);
+      if (mOut1 === null || mIn2 === null) return 0;
+      return mIn2 >= mOut1 ? (mIn2 - mOut1) : (mIn2 + 1440 - mOut1);
+    }
+
+    function getStartEndMinutesFromSched(schedStr) {
+      const parts = parseSchedulePartsFromString(schedStr);
+      if (parts.closed) return null;
+      const start = timeStrToMins(parts.in1);
+      const end = timeStrToMins(parts.out2 || parts.out1);
+      if (start === null || end === null) return null;
+      return { start, end, overnight: end < start };
+    }
+
+    function evaluateOptionCompliance(opt) {
+      const cfg = getLegalStageConfig();
+      const comp = getActiveCompany();
+      const employees = getEffectiveEmployees();
+      const dayLabels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const errors = [];
+      const warnings = [];
+
+      // 1. Auditoria diária de horários, intrajornada (Art. 71 CLT) e interjornada (Art. 66 CLT)
+      for (let d = 0; d < 7; d++) {
+        const schedStr = opt.daySchedules[d] || 'FECHADO';
+        if (/FECHADO/i.test(schedStr)) continue;
+
+        const workMins = parseScheduleStringToMinutes(schedStr);
+        const breakMins = parseIntervalMinutesFromSched(schedStr);
+
+        // Limite diário absoluto (10h CLT) e regular (8h24 ou 8h00 EC 141/26)
+        if (workMins > cfg.maxAbsoluteDailyMins) {
+          errors.push(`<strong>${dayLabels[d]} (${formatMinsAsHoursTag(workMins)}):</strong> Excede o teto máximo legal de 10:00h diárias (Art. 59 da CLT — vedado mesmo com hora extra).`);
+        } else if (workMins > cfg.maxRegularDailyMins) {
+          warnings.push(`<strong>${dayLabels[d]} (${formatMinsAsHoursTag(workMins)}):</strong> Ultrapassa a jornada diária normal de ${formatMinsAsHoursTag(cfg.maxRegularDailyMins)} (${cfg.label}), gerando hora extra ou exigindo acordo de compensação.`);
+        }
+
+        // Intervalo intrajornada (Art. 71 CLT)
+        if (workMins > 360) {
+          if (breakMins < 60) {
+            errors.push(`<strong>${dayLabels[d]} (Intervalo ${breakMins} min):</strong> Jornada acima de 06:00h exige intervalo mínimo obrigatório de 01:00h (Art. 71 da CLT).`);
+          } else if (breakMins > 120) {
+            warnings.push(`<strong>${dayLabels[d]} (Intervalo ${breakMins} min):</strong> Intervalo superior a 02:00h exige acordo escrito ou norma coletiva (Art. 71 da CLT).`);
+          }
+        } else if (workMins > 240 && breakMins < 15) {
+          errors.push(`<strong>${dayLabels[d]} (Intervalo ${breakMins} min):</strong> Jornada entre 04:00h e 06:00h exige pausa mínima obrigatória de 15 minutos (Art. 71, § 1º da CLT).`);
+        }
+      }
+
+      // 2. Auditoria individual por colaborador (2 DSRs, teto 42h/40h, interjornada 11h, 6 dias seguidos e domingos)
+      employees.forEach(emp => {
+        const shortName = emp.name.split(' ')[0].toUpperCase();
+        const baseOffs = opt.empOffDays[emp.id] || [];
+
+        const offDaysMask = [0, 1, 2, 3, 4, 5, 6].map(d => {
+          const isClosed = /FECHADO/i.test(opt.daySchedules[d] || '');
+          return isClosed || baseOffs.includes(d);
+        });
+
+        const offCount = offDaysMask.filter(Boolean).length;
+        const workDaysCount = 7 - offCount;
+
+        // Regra EC 141/2026: Mínimo de 2 dias de repouso semanal remunerado (DSR)
+        if (offCount < 2) {
+          errors.push(`<strong>${shortName} (${workDaysCount}x${offCount}):</strong> A EC nº 141/2026 extinguiu a escala 6x1 e exige obrigatoriamente no mínimo <strong>2 folgas semanais</strong> (escala 5x2).`);
+        }
+
+        // Soma semanal da etapa (42h ou 40h)
+        let weeklyMins = 0;
+        for (let d = 0; d < 7; d++) {
+          if (!offDaysMask[d]) {
+            weeklyMins += parseScheduleStringToMinutes(opt.daySchedules[d] || '');
+          }
+        }
+
+        if (weeklyMins > cfg.maxWeeklyMins) {
+          const diff = weeklyMins - cfg.maxWeeklyMins;
+          errors.push(`<strong>${shortName} (${formatMinsAsHoursTag(weeklyMins)}/sem):</strong> Ultrapassa o limite constitucional de <strong>${formatMinsAsHoursTag(cfg.maxWeeklyMins)}</strong> da ${cfg.label} em +${formatMinsAsHoursTag(diff)} (Divisor ${cfg.divisor}).`);
+        }
+
+        // Máximo de 6 dias consecutivos de trabalho cruzando semanas (Portaria MTE 2.041/2026 & OJ 410 TST)
+        const twoWeeksMask = [...offDaysMask, ...offDaysMask];
+        let streak = 0;
+        let maxStreak = 0;
+        twoWeeksMask.forEach(isOff => {
+          if (!isOff) {
+            streak++;
+            if (streak > maxStreak) maxStreak = streak;
+          } else {
+            streak = 0;
+          }
+        });
+        if (maxStreak > 6) {
+          errors.push(`<strong>${shortName} (${maxStreak} dias seguidos):</strong> Viola a Portaria MTE nº 2.041/2026 e a OJ 410 do TST — nenhum trabalhador pode atuar mais de 6 dias consecutivos sem descanso de 24h.`);
+        }
+
+        // Intervalo interjornada de 11h entre dias trabalhados consecutivos (Art. 66 CLT)
+        for (let d = 0; d < 7; d++) {
+          const nextD = (d + 1) % 7;
+          if (!offDaysMask[d] && !offDaysMask[nextD]) {
+            const t1 = getStartEndMinutesFromSched(opt.daySchedules[d]);
+            const t2 = getStartEndMinutesFromSched(opt.daySchedules[nextD]);
+            if (t1 && t2) {
+              const endAbs = t1.overnight ? (t1.end + 1440) : t1.end;
+              const nextStartAbs = 1440 + t2.start;
+              const restMins = nextStartAbs - endAbs;
+              if (restMins < 660) {
+                errors.push(`<strong>${shortName} (${dayLabels[d]} → ${dayLabels[nextD]}):</strong> Descanso entre jornadas de apenas <strong>${formatMinsAsHoursTag(restMins)}</strong>. O Art. 66 da CLT exige mínimo de <strong>11:00h</strong> consecutivas.`);
+              }
+            }
+          }
+        }
+
+        // Regra de Revezamento de Domingos (Portaria MTE 2.041/2026 Art. 5º § 5º, Lei 10.101/00 e Art. 386 CLT)
+        const worksEverySunday = !offDaysMask[6] && (!opt.sundayRotation || opt.sundayRotation === 'none');
+        if (worksEverySunday) {
+          if (emp.gender === 'F') {
+            errors.push(`<strong>${shortName} (Escala Feminina — Art. 386 CLT):</strong> Mulheres têm direito legal à folga dominical quinzenal (mínimo 1 domingo a cada 2 semanas — Tema 1244 STF). Ative o rodízio dominical.`);
+          } else if (comp && comp.unionId === 'comercio') {
+            errors.push(`<strong>${shortName} (Comércio Varejista — Lei 10.101/2000):</strong> O repouso semanal deve coincidir com o domingo ao menos 1 vez a cada 3 semanas (ciclo 2×1).`);
+          } else {
+            errors.push(`<strong>${shortName} (Portaria MTE nº 2.041/2026, Art. 5º § 5º):</strong> É obrigatório conceder folga aos domingos pelo menos 1 vez a cada 4 semanas (ciclo 3×1 — revogada a antiga regra de 7 semanas).`);
+          }
+        } else if (!offDaysMask[6] && opt.sundayRotation === '1perMonth' && emp.gender === 'F') {
+          warnings.push(`<strong>${shortName} (Art. 386 CLT):</strong> O rodízio selecionado prevê 1 domingo a cada 4 semanas, mas para mulheres a CLT exige folga dominical quinzenal (1 a cada 2 semanas).`);
+        } else if (!offDaysMask[6] && opt.sundayRotation === '1perMonth' && comp && comp.unionId === 'comercio') {
+          warnings.push(`<strong>${shortName} (Comércio — Lei 10.101/00):</strong> O rodízio selecionado prevê 1 domingo a cada 4 semanas, mas no comércio a lei exige no mínimo 1 domingo a cada 3 semanas.`);
+        }
+      });
+
+      return {
+        isValid: errors.length === 0 && warnings.length === 0,
+        hasErrors: errors.length > 0,
+        hasWarnings: warnings.length > 0,
+        errors,
+        warnings,
+        stageConfig: cfg
+      };
+    }
+
+    function renderLegalAuditBannerHTML(audit) {
+      if (audit.isValid) {
+        return `
+          <div class="legal-audit-box is-valid">
+            <div class="legal-audit-header">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="legal-badge-status ok">✓ 100% Dentro da Lei 5x2</span>
+                <strong style="font-size:12px; color:#065f46;">Conforme EC nº 141/2026, Portaria MTE nº 2.041/2026 e CLT</strong>
+              </div>
+              <span style="font-size:11px; font-weight:700; color:#047857;">Teto: ${formatMinsAsHoursTag(audit.stageConfig.maxWeeklyMins)}/sem • Divisor ${audit.stageConfig.divisor}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const boxClass = audit.hasErrors ? 'has-errors' : 'has-warnings';
+      const badgeClass = audit.hasErrors ? 'err' : 'warn';
+      const badgeText = audit.hasErrors
+        ? `⛔ Trava Legal: ${audit.errors.length} Irregularidade(s)`
+        : `⚠️ Atenção: ${audit.warnings.length} Ponto(s) de Atenção`;
+
+      const itemsHTML = [
+        ...audit.errors.map(msg => `<div class="legal-rule-item err"><span>⛔</span><div>${msg}</div></div>`),
+        ...audit.warnings.map(msg => `<div class="legal-rule-item warn"><span>⚠️</span><div>${msg}</div></div>`)
+      ].join('');
+
+      return `
+        <div class="legal-audit-box ${boxClass}">
+          <div class="legal-audit-header">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="legal-badge-status ${badgeClass}">${badgeText}</span>
+              <strong style="font-size:12px; color:#0f172a;">Auditoria Automática (${audit.stageConfig.label})</strong>
+            </div>
+            <span style="font-size:11px; font-weight:700; color:#475569;">Divisor ${audit.stageConfig.divisor} • Sem redução salarial</span>
+          </div>
+          <div class="legal-rule-list">
+            ${itemsHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // DIAS ABERTOS / FECHADOS & OPÇÕES LIVRES DE ESCALA 5x2
+    // =========================================================================
+    function updateOperatingDays() {
+      const mustOpenBoxes = Array.from(document.querySelectorAll('.must-open-day'));
+      const closedBoxes = Array.from(document.querySelectorAll('.closed-day'));
+
+      const mustOpen = mustOpenBoxes.filter(cb => cb.checked).map(cb => Number(cb.value));
+      const closed = closedBoxes.filter(cb => cb.checked).map(cb => Number(cb.value));
+
+      const filteredMustOpen = mustOpen.filter(d => !closed.includes(d));
+      if (filteredMustOpen.length !== mustOpen.length) {
+        mustOpenBoxes.forEach(cb => {
+          if (closed.includes(Number(cb.value))) cb.checked = false;
+        });
+      }
+
+      state.mustOpenDays = filteredMustOpen;
+      state.closedDays = closed;
+      regenerateDefaultOptions();
+    }
+
+    function clearMustOpenDays() {
+      document.querySelectorAll('.must-open-day').forEach(cb => cb.checked = false);
+      state.mustOpenDays = [];
+      regenerateDefaultOptions();
+    }
+
+    function clearClosedDays() {
+      document.querySelectorAll('.closed-day').forEach(cb => cb.checked = false);
+      state.closedDays = [];
+      regenerateDefaultOptions();
+    }
+
+    function getEffectiveEmployees() {
+      const comp = getActiveCompany();
+      if (comp && comp.employees.length) return comp.employees;
+      return [
+        { id: 'demo_1', code: '01', name: 'FUNCIONÁRIO 1', gender: 'F' },
+        { id: 'demo_2', code: '02', name: 'FUNCIONÁRIO 2', gender: 'F' },
+        { id: 'demo_3', code: '03', name: 'FUNCIONÁRIO 3', gender: 'F' }
+      ];
+    }
+
+    function createAutoOption(optionNumber) {
+      const employees = getEffectiveEmployees();
+      const allDays = [0, 1, 2, 3, 4, 5, 6];
+      const closedSet = new Set(state.closedDays);
+      const mustOpenSet = new Set(state.mustOpenDays);
+
+      let openDays = allDays.filter(d => !closedSet.has(d));
+      if (state.closedDays.length === 0 && state.mustOpenDays.length === 0) {
+        openDays = [0, 1, 2, 3, 4, 5];
+      }
+
+      let rotatableDays = openDays.filter(d => !mustOpenSet.has(d));
+      const extraOffs = Math.max(0, 2 - closedSet.size);
+      if (rotatableDays.length < extraOffs) rotatableDays = [...openDays];
+
+      const dayNamesUpper = ['SEGUNDA', 'TERÇA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÁBADO', 'DOMINGO'];
+      const dayPillsShort = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+
+      let title = '';
+      if (closedSet.size >= 2) {
+        const closedArr = Array.from(closedSet);
+        title = `OPÇÃO ${optionNumber} - FOLGAS NO ${closedArr.map(d => dayNamesUpper[d]).join(' E NA ')} - EMPRESA OPTA POR FECHAR ESTES DIAS`;
+      } else if (closedSet.size === 1) {
+        const closedArr = Array.from(closedSet);
+        title = `OPÇÃO ${optionNumber} - FOLGA FIXA NO ${dayNamesUpper[closedArr[0]]} + 1 FOLGA EM REVEZAMENTO (${rotatableDays.map(d => dayPillsShort[d]).join('/')})`;
+      } else {
+        title = `OPÇÃO ${optionNumber} - ESCALA 5x2 EM REVEZAMENTO (5 DIAS TRABALHADOS + 2 FOLGAS NA SEMANA)`;
+      }
+
+      const empOffDays = {};
+      if (extraOffs === 0) {
+        employees.forEach(emp => { empOffDays[emp.id] = Array.from(closedSet); });
+      } else {
+        const step = rotatableDays.length >= 4 ? 2 : 1;
+        const numGroups = Math.min(3, Math.max(2, Math.ceil(rotatableDays.length / step)));
+        const groups = [];
+        for (let g = 0; g < numGroups; g++) {
+          const off = new Set(closedSet);
+          for (let k = 0; k < extraOffs; k++) {
+            off.add(rotatableDays[(g * step + k) % rotatableDays.length]);
+          }
+          groups.push(Array.from(off));
+        }
+        employees.forEach((emp, i) => {
+          empOffDays[emp.id] = [...groups[i % groups.length]];
+        });
+      }
+
+      const daySchedules = [0, 1, 2, 3, 4, 5, 6].map(d => {
+        if (closedSet.has(d)) return 'FECHADO';
+        return '16:00 - 17:00/18:00 - 23:00';
+      });
+
+      const hasWomen = employees.some(e => e.gender === 'F');
+      const comp = getActiveCompany();
+      let autoSunRot = 'none';
+      if (!closedSet.has(6)) {
+        if (hasWomen) autoSunRot = '1per2Weeks';
+        else if (comp && comp.unionId === 'comercio') autoSunRot = '1per3Weeks';
+        else autoSunRot = '1perMonth';
+      }
+
+      return {
+        id: `opt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        sundayRotation: autoSunRot,
+        empOffDays,
+        daySchedules,
+        monthlyOverrides: {}
+      };
+    }
+
+    function regenerateDefaultOptions() {
+      state.customOptions = [createAutoOption(1)];
+      renderAll();
+    }
+
+    function duplicateCustomOption(optId) {
+      const orig = state.customOptions.find(o => o.id === optId);
+      if (!orig) return;
+      const nextNum = state.customOptions.length + 1;
+      state.customOptions.push({
+        id: `opt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title: orig.title.replace(/^OPÇÃO\s*\d+/i, `OPÇÃO ${nextNum}`),
+        sundayRotation: orig.sundayRotation,
+        empOffDays: JSON.parse(JSON.stringify(orig.empOffDays)),
+        daySchedules: [...orig.daySchedules],
+        monthlyOverrides: JSON.parse(JSON.stringify(orig.monthlyOverrides || {}))
+      });
+      renderOptionsSection();
+      showToast(`Opção ${nextNum} duplicada!`, 'success');
+    }
+
+    function deleteCustomOption(optId) {
+      if (state.customOptions.length <= 1) {
+        showToast('Mantenha pelo menos uma opção na tela.', 'warn');
+        return;
+      }
+      state.customOptions = state.customOptions.filter(o => o.id !== optId);
+      renderOptionsSection();
+    }
+
+    // =========================================================================
+    // MODAL DE CRIAÇÃO / EDIÇÃO LIVRE DE OPÇÃO (COM HORÁRIOS SEPARADOS & AUDITORIA)
+    // =========================================================================
+    function toggleEditorDayClosed(dIdx) {
+      const cb = document.querySelector(`.opt-day-closed-cb[data-day="${dIdx}"]`);
+      const isClosed = cb && cb.checked;
+      document.querySelectorAll(`.opt-day-part[data-day="${dIdx}"]`).forEach(inp => {
+        inp.disabled = isClosed;
+        inp.style.opacity = isClosed ? '0.45' : '1';
+      });
+      updateEditorDayRowCalc(dIdx);
+    }
+
+    function updateEditorDayRowCalc(dIdx) {
+      const cb = document.querySelector(`.opt-day-closed-cb[data-day="${dIdx}"]`);
+      const isClosed = cb && cb.checked;
+      const badge = document.getElementById(`opt-day-calc-badge-${dIdx}`);
+      if (!badge) return;
+      if (isClosed) {
+        badge.textContent = 'FECHADO';
+        badge.style.background = '#f1f5f9';
+        badge.style.color = '#64748b';
+        badge.style.borderColor = '#cbd5e1';
+        runModalLiveLegalValidation();
+        return;
+      }
+      const in1 = document.querySelector(`.opt-day-part[data-day="${dIdx}"][data-part="in1"]`)?.value || '';
+      const out1 = document.querySelector(`.opt-day-part[data-day="${dIdx}"][data-part="out1"]`)?.value || '';
+      const in2 = document.querySelector(`.opt-day-part[data-day="${dIdx}"][data-part="in2"]`)?.value || '';
+      const out2 = document.querySelector(`.opt-day-part[data-day="${dIdx}"][data-part="out2"]`)?.value || '';
+      const schedStr = formatSchedulePartsToString(false, in1, out1, in2, out2);
+      const mins = parseScheduleStringToMinutes(schedStr);
+      badge.textContent = formatMinsAsHoursTag(mins);
+      badge.style.background = mins > 0 ? '#fef08a' : '#f1f5f9';
+      badge.style.color = mins > 0 ? '#854d0e' : '#64748b';
+      badge.style.borderColor = mins > 0 ? '#eab308' : '#cbd5e1';
+      runModalLiveLegalValidation();
+    }
+
+    function buildDraftOptionFromModal() {
+      const employees = getEffectiveEmployees();
+      const empOffDays = {};
+      employees.forEach(emp => { empOffDays[emp.id] = []; });
+
+      document.querySelectorAll('.opt-emp-off-cb:checked').forEach(cb => {
+        const empId = cb.getAttribute('data-emp');
+        const dIdx = Number(cb.value);
+        if (!empOffDays[empId]) empOffDays[empId] = [];
+        empOffDays[empId].push(dIdx);
+      });
+
+      const daySchedules = [0, 1, 2, 3, 4, 5, 6].map(dIdx => {
+        const isClosed = document.querySelector(`.opt-day-closed-cb[data-day="${dIdx}"]`)?.checked;
+        const in1 = document.querySelector(`.opt-day-part[data-day="${dIdx}"][data-part="in1"]`)?.value || '';
+        const out1 = document.querySelector(`.opt-day-part[data-day="${dIdx}"][data-part="out1"]`)?.value || '';
+        const in2 = document.querySelector(`.opt-day-part[data-day="${dIdx}"][data-part="in2"]`)?.value || '';
+        const out2 = document.querySelector(`.opt-day-part[data-day="${dIdx}"][data-part="out2"]`)?.value || '';
+        return formatSchedulePartsToString(isClosed, in1, out1, in2, out2);
+      });
+
+      return {
+        title: document.getElementById('opt-edit-title')?.value || '',
+        sundayRotation: document.getElementById('opt-edit-sunday-rot')?.value || 'none',
+        empOffDays,
+        daySchedules
+      };
+    }
+
+    function runModalLiveLegalValidation() {
+      const container = document.getElementById('modal-live-legal-audit');
+      const lockBox = document.getElementById('modal-legal-lock-box');
+      const overrideCb = document.getElementById('opt-legal-override-cb');
+      const saveBtn = document.getElementById('btn-save-option-editor');
+      if (!container) return;
+
+      const draft = buildDraftOptionFromModal();
+      const audit = evaluateOptionCompliance(draft);
+      container.innerHTML = renderLegalAuditBannerHTML(audit);
+
+      if (audit.hasErrors) {
+        lockBox.style.display = 'block';
+        saveBtn.style.background = '#dc2626';
+        saveBtn.style.color = '#ffffff';
+        saveBtn.textContent = 'Salvar (Com Trava/Alerta Legal)';
+      } else {
+        lockBox.style.display = 'none';
+        if (overrideCb) overrideCb.checked = false;
+        saveBtn.style.background = '';
+        saveBtn.style.color = '';
+        saveBtn.textContent = 'Salvar Opção';
+      }
+    }
+
+    function openOptionEditorModal(optId = null) {
+      const employees = getEffectiveEmployees();
+      const dayLabels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const dayPillsShort = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+
+      let targetOpt = optId ? state.customOptions.find(o => o.id === optId) : null;
+      if (!targetOpt) {
+        targetOpt = createAutoOption(state.customOptions.length + 1);
+        document.getElementById('opt-editor-modal-title').textContent = `Criar Nova Opção de Escala (Opção ${state.customOptions.length + 1})`;
+        document.getElementById('opt-edit-id').value = '';
+      } else {
+        document.getElementById('opt-editor-modal-title').textContent = 'Editar Opção de Escala 5x2';
+        document.getElementById('opt-edit-id').value = targetOpt.id;
+      }
+
+      document.getElementById('opt-edit-title').value = targetOpt.title;
+      document.getElementById('opt-edit-sunday-rot').value = targetOpt.sundayRotation || 'none';
+      const overrideCb = document.getElementById('opt-legal-override-cb');
+      if (overrideCb) overrideCb.checked = false;
+
+      document.getElementById('opt-edit-emp-days').innerHTML = employees.map((emp, idx) => {
+        const color = EMP_PALETTE[idx % EMP_PALETTE.length];
+        const offList = targetOpt.empOffDays[emp.id] || [];
+        const checksHTML = dayLabels.map((lbl, dIdx) => `
+          <label class="day-chip closed-chip">
+            <input type="checkbox" class="opt-emp-off-cb" data-emp="${emp.id}" value="${dIdx}" ${offList.includes(dIdx) ? 'checked' : ''} onchange="runModalLiveLegalValidation()">
+            <span style="padding:3px 7px; font-size:10.5px;">${lbl}</span>
+          </label>
+        `).join('');
+
+        return `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="width:12px; height:12px; border-radius:50%; background:${color}; display:inline-block;"></span>
+              <strong style="font-size:11.5px; color:#0f172a;">${emp.name}</strong>
+              <span style="font-size:9.5px; font-weight:800; padding:1px 6px; border-radius:4px; background:${emp.gender === 'F' ? '#fce7f3' : '#e0f2fe'}; color:${emp.gender === 'F' ? '#9d174d' : '#075985'};">${emp.gender === 'F' ? 'Fem.' : 'Masc.'}</span>
+            </div>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <span style="font-size:10px; color:#64748b; margin-right:4px;">Folga em:</span>
+              ${checksHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('opt-edit-day-schedules').innerHTML = dayPillsShort.map((pill, dIdx) => {
+        const parsed = parseSchedulePartsFromString(targetOpt.daySchedules[dIdx] || 'FECHADO');
+        const disAttr = parsed.closed ? 'disabled style="opacity:0.45;"' : '';
+        return `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="schedule-day-pill-sm" style="min-width:44px; font-size:10.5px;">${pill}</span>
+              <label class="day-chip closed-chip" title="Marcar dia como Fechado">
+                <input type="checkbox" class="opt-day-closed-cb" data-day="${dIdx}" ${parsed.closed ? 'checked' : ''} onchange="toggleEditorDayClosed(${dIdx})">
+                <span style="padding:3px 7px; font-size:10px;">Fechado</span>
+              </label>
+            </div>
+            <div class="time-group-inline">
+              <input type="time" class="time-mini opt-day-part" data-day="${dIdx}" data-part="in1" value="${parsed.in1}" ${disAttr} onchange="updateEditorDayRowCalc(${dIdx})">
+              <span class="time-sep">-</span>
+              <input type="time" class="time-mini opt-day-part" data-day="${dIdx}" data-part="out1" value="${parsed.out1}" ${disAttr} onchange="updateEditorDayRowCalc(${dIdx})">
+              <span class="time-sep">/</span>
+              <input type="time" class="time-mini opt-day-part" data-day="${dIdx}" data-part="in2" value="${parsed.in2}" ${disAttr} onchange="updateEditorDayRowCalc(${dIdx})">
+              <span class="time-sep">-</span>
+              <input type="time" class="time-mini opt-day-part" data-day="${dIdx}" data-part="out2" value="${parsed.out2}" ${disAttr} onchange="updateEditorDayRowCalc(${dIdx})">
+            </div>
+            <span id="opt-day-calc-badge-${dIdx}" class="daily-hours-pill" style="min-width:66px;">00:00h</span>
+          </div>
+        `;
+      }).join('');
+
+      for (let d = 0; d < 7; d++) updateEditorDayRowCalc(d);
+      runModalLiveLegalValidation();
+      openModal('modal-option-editor');
+    }
+
+    function applyQuickTimeToOpenDays() {
+      const qIn1 = document.getElementById('opt-quick-in1').value;
+      const qOut1 = document.getElementById('opt-quick-out1').value;
+      const qIn2 = document.getElementById('opt-quick-in2').value;
+      const qOut2 = document.getElementById('opt-quick-out2').value;
+
+      for (let d = 0; d < 7; d++) {
+        const isClosed = document.querySelector(`.opt-day-closed-cb[data-day="${d}"]`)?.checked;
+        if (!isClosed) {
+          document.querySelector(`.opt-day-part[data-day="${d}"][data-part="in1"]`).value = qIn1;
+          document.querySelector(`.opt-day-part[data-day="${d}"][data-part="out1"]`).value = qOut1;
+          document.querySelector(`.opt-day-part[data-day="${d}"][data-part="in2"]`).value = qIn2;
+          document.querySelector(`.opt-day-part[data-day="${d}"][data-part="out2"]`).value = qOut2;
+          updateEditorDayRowCalc(d);
+        }
+      }
+    }
+
+    function submitOptionEditor(e) {
+      e.preventDefault();
+      const editId = document.getElementById('opt-edit-id').value;
+      const title = document.getElementById('opt-edit-title').value.trim().toUpperCase();
+      const sundayRotation = document.getElementById('opt-edit-sunday-rot').value;
+
+      const draft = buildDraftOptionFromModal();
+      const audit = evaluateOptionCompliance(draft);
+      const overrideCb = document.getElementById('opt-legal-override-cb');
+
+      if (audit.hasErrors && (!overrideCb || !overrideCb.checked)) {
+        showToast('Bloqueado pela Nova Lei 5x2! Corrija os alertas em vermelho ou marque a ciência de risco abaixo.', 'error');
+        const lockBox = document.getElementById('modal-legal-lock-box');
+        if (lockBox) lockBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const empOffDays = draft.empOffDays;
+      const daySchedules = draft.daySchedules;
+
+      if (editId) {
+        const existing = state.customOptions.find(o => o.id === editId);
+        if (existing) {
+          existing.title = title;
+          existing.sundayRotation = sundayRotation;
+          existing.empOffDays = empOffDays;
+          existing.daySchedules = daySchedules;
+        }
+        showToast(audit.hasErrors ? 'Opção salva com alerta legal registrado.' : 'Opção atualizada dentro da lei!', audit.hasErrors ? 'warn' : 'success');
+      } else {
+        state.customOptions.push({
+          id: `opt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          sundayRotation,
+          empOffDays,
+          daySchedules,
+          monthlyOverrides: {}
+        });
+        showToast(audit.hasErrors ? 'Opção criada com alerta legal registrado.' : 'Nova opção criada dentro da lei!', audit.hasErrors ? 'warn' : 'success');
+      }
+
+      closeModal('modal-option-editor');
+      renderOptionsSection();
+    }
+
+    // =========================================================================
+    // EDIÇÃO INDIVIDUAL DE DIAS NO QUADRO MENSAL
+    // =========================================================================
+    function getSelectedMonthMeta() {
+      return MONTH_OPTIONS.find(m => m.key === state.selectedMonthKey) || MONTH_OPTIONS[1];
+    }
+
+    function computeDefaultOffIdsForDate(opt, employees, dayOfWeek, weekOfMonth) {
+      const schedStr = opt.daySchedules[dayOfWeek] || '';
+      const isCompanyClosed = /FECHADO/i.test(schedStr);
+      if (isCompanyClosed) {
+        return employees.map(emp => emp.id);
+      }
+
+      return employees
+        .filter((emp, empIdx) => {
+          const baseOffs = opt.empOffDays[emp.id] || [];
+          const rot = opt.sundayRotation || 'none';
+
+          if (rot === '1per2Weeks' && employees.length > 1) {
+            const isAssignedSunday = (weekOfMonth % 2) === (empIdx % 2);
+            if (dayOfWeek === 6 && isAssignedSunday) return true;
+            if (isAssignedSunday && baseOffs.length >= 2 && dayOfWeek === baseOffs[0]) return false;
+          } else if (rot === '1per3Weeks' && employees.length > 1) {
+            const isAssignedSunday = (weekOfMonth % 3) === (empIdx % 3);
+            if (dayOfWeek === 6 && isAssignedSunday) return true;
+            if (isAssignedSunday && baseOffs.length >= 2 && dayOfWeek === baseOffs[0]) return false;
+          } else if (rot === '1perMonth' && employees.length > 1) {
+            const assignedSundayWeek = empIdx % 4;
+            if (dayOfWeek === 6 && weekOfMonth === assignedSundayWeek) return true;
+            if (weekOfMonth === assignedSundayWeek && baseOffs.length >= 2 && dayOfWeek === baseOffs[0]) return false;
+          }
+          return baseOffs.includes(dayOfWeek);
+        })
+        .map(emp => emp.id);
+    }
+
+    function openMonthDayEditor(optId, dateKey, dayNum, dayOfWeek, weekOfMonth) {
+      const opt = state.customOptions.find(o => o.id === optId);
+      if (!opt) return;
+      if (!opt.monthlyOverrides) opt.monthlyOverrides = {};
+
+      const employees = getEffectiveEmployees();
+      const meta = getSelectedMonthMeta();
+      const dayLabels = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+      document.getElementById('md-edit-opt-id').value = optId;
+      document.getElementById('md-edit-date-key').value = dateKey;
+      document.getElementById('month-day-modal-title').textContent = `Dia ${String(dayNum).padStart(2, '0')} (${dayLabels[dayOfWeek]}) — ${meta.label}`;
+
+      const activeOffIds = Array.isArray(opt.monthlyOverrides[dateKey])
+        ? opt.monthlyOverrides[dateKey]
+        : computeDefaultOffIdsForDate(opt, employees, dayOfWeek, weekOfMonth);
+
+      document.getElementById('md-edit-emp-list').innerHTML = employees.map((emp, idx) => {
+        const color = EMP_PALETTE[idx % EMP_PALETTE.length];
+        const isOff = activeOffIds.includes(emp.id);
+        return `
+          <label style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px 12px; cursor:pointer;">
+            <span style="display:flex; align-items:center; gap:8px;">
+              <i style="width:12px; height:12px; border-radius:50%; background:${color}; display:inline-block;"></i>
+              <strong style="font-size:12px; color:#0f172a;">${emp.name}</strong>
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:#dc2626;">
+              <input type="checkbox" class="md-emp-off-cb" value="${emp.id}" ${isOff ? 'checked' : ''} style="width:15px; height:15px;">
+              De Folga
+            </span>
+          </label>
+        `;
+      }).join('');
+
+      openModal('modal-month-day-editor');
+    }
+
+    function saveMonthDayOverride() {
+      const optId = document.getElementById('md-edit-opt-id').value;
+      const dateKey = document.getElementById('md-edit-date-key').value;
+      const opt = state.customOptions.find(o => o.id === optId);
+      if (!opt) return;
+      if (!opt.monthlyOverrides) opt.monthlyOverrides = {};
+
+      opt.monthlyOverrides[dateKey] = Array.from(document.querySelectorAll('.md-emp-off-cb:checked')).map(cb => cb.value);
+      closeModal('modal-month-day-editor');
+      renderOptionsSection();
+      showToast('Dia atualizado no calendário mensal!', 'success');
+    }
+
+    function resetMonthDayOverride() {
+      const optId = document.getElementById('md-edit-opt-id').value;
+      const dateKey = document.getElementById('md-edit-date-key').value;
+      const opt = state.customOptions.find(o => o.id === optId);
+      if (opt && opt.monthlyOverrides) {
+        delete opt.monthlyOverrides[dateKey];
+      }
+      closeModal('modal-month-day-editor');
+      renderOptionsSection();
+      showToast('Dia restaurado para o padrão semanal.', 'info');
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DOS BONEQUINHOS, FILEIRAS INDIVIDUAIS E QUADRO MENSAL
+    // =========================================================================
+    function renderPersonSVG(fillColor, width = 28, height = 48, extraStyle = '') {
+      return `
+        <svg class="person-svg" width="${width}" height="${height}" style="${extraStyle}" viewBox="0 0 36 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="7.5" r="5.5" fill="${fillColor}" />
+          <path d="M9.5 16.5C9.5 14.8 11 13.5 13 13.5H23C25 13.5 26.5 14.8 26.5 16.5L30.8 31.2C31.3 32.8 30.2 34.2 28.7 34.5C27.3 34.8 26 33.8 25.6 32.3L23.2 22.8V55.2C23.2 57.1 21.8 58.5 20.1 58.5C18.4 58.5 17.2 57.1 17.2 55.2V37.5H16.8V55.2C16.8 57.1 15.6 58.5 13.9 58.5C12.2 58.5 10.8 57.1 10.8 55.2V22.8L8.4 32.3C8 33.8 6.7 34.8 5.3 34.5C3.8 34.2 2.7 32.8 3.2 31.2L9.5 16.5Z" fill="${fillColor}" />
+        </svg>
+      `;
+    }
+
+    function renderPeopleClusterElement(offPeople, widthSvg = 27, heightSvg = 47, stepPx = 13) {
+      if (offPeople.length === 0) {
+        return `<div style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">${renderPersonSVG('#00b050', widthSvg, heightSvg)}</div>`;
+      }
+      if (offPeople.length === 1) {
+        return `<div style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">${renderPersonSVG(offPeople[0].color, widthSvg, heightSvg)}</div>`;
+      }
+      const count = offPeople.length;
+      const boxWidth = widthSvg + (count - 1) * stepPx;
+      const boxHeight = heightSvg + 6;
+      const svgs = offPeople.map((p, idx) => {
+        const offsetLeft = idx * stepPx;
+        const offsetTop = idx % 2 === 1 ? 4 : 0;
+        const zIdx = idx + 1;
+        return renderPersonSVG(
+          p.color,
+          widthSvg,
+          heightSvg,
+          `position:absolute; left:${offsetLeft}px; top:${offsetTop}px; z-index:${zIdx}; margin:0;`
+        );
+      }).join('');
+      return `<div class="people-cluster-box" style="width:${boxWidth}px; height:${boxHeight}px; margin:0 auto;">${svgs}</div>`;
+    }
+
+    function renderTodayCalendar() {
+      const labels = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+      const calEl = document.getElementById('today-week-calendar');
+      if (!calEl) return;
+      calEl.innerHTML = `
+        <div class="week-people-row">
+          ${labels.map((label, idx) => {
+            const work = state.todayDays.includes(idx);
+            return `
+              <div class="week-person-item" title="${label}: ${work ? 'Trabalho' : 'Folga'}">
+                <span class="week-day-pill-gray">${label}</span>
+                ${renderPersonSVG(work ? '#00b050' : '#000000', 25, 42)}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const compSelector = document.getElementById('company-selector');
+      if (!state.companies.length) {
+        compSelector.innerHTML = '<option value="">Nenhuma empresa importada</option>';
+      } else {
+        compSelector.innerHTML = state.companies
+          .map(c => `<option value="${c.id}" ${c.id === state.activeCompanyId ? 'selected' : ''}>${c.name}</option>`)
+          .join('');
+      }
+
+      const comp = getActiveCompany();
+      document.getElementById('print-date').textContent = `Emitido em ${new Date().toLocaleDateString('pt-BR')}`;
+
+      if (!comp) {
+        document.getElementById('disp-company-name').textContent = 'Importe o func.HTM ou clique em "Carregar Exemplo"';
+        document.getElementById('disp-company-cnpj').textContent = 'CNPJ: —';
+        document.getElementById('disp-team-count').textContent = '0 colaboradores';
+        document.getElementById('union-contact-hint').textContent = '';
+        document.getElementById('print-company-title').textContent = 'Proposta de Escala 5x2';
+        document.getElementById('employees-tbody').innerHTML = `
+          <tr><td colspan="7" style="text-align:center; padding:22px; color:#94a3b8;">
+            Arraste o arquivo <strong>func.HTM</strong> na caixa acima ou clique em <strong>Carregar Exemplo (C E Carnellos Bar)</strong>.
+          </td></tr>`;
+      } else {
+        document.getElementById('disp-company-name').textContent = comp.name;
+        document.getElementById('disp-company-cnpj').textContent = `CNPJ: ${comp.cnpj}`;
+        document.getElementById('disp-team-count').textContent = `${comp.employees.length} colaborador(es)`;
+        document.getElementById('print-company-title').textContent = `${comp.name} — Proposta de Escala 5x2`;
+
+        const unionObj = UNION_CATALOG.find(u => u.id === comp.unionId) || UNION_CATALOG[UNION_CATALOG.length - 1];
+        document.getElementById('union-category-select').value = unionObj.id;
+        document.getElementById('union-status-select').value = comp.unionStatus || 'mantem_cct';
+        document.getElementById('union-contact-hint').textContent = `Tel: ${unionObj.contact}`;
+
+        const dayLabelsShort = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+        document.getElementById('employees-tbody').innerHTML = comp.employees.map((emp, idx) => {
+          const color = EMP_PALETTE[idx % EMP_PALETTE.length];
+          const empDays = Array.isArray(emp.todayDays) ? emp.todayDays : state.todayDays;
+          const weeklySum = calculateEmployeeWeeklyHours(emp);
+
+          const daysHTML = dayLabelsShort.map((lbl, dIdx) => `
+            <label class="day-chip">
+              <input type="checkbox" ${empDays.includes(dIdx) ? 'checked' : ''} onchange="toggleEmpTodayDay('${emp.id}', ${dIdx})">
+              <span>${lbl}</span>
+            </label>
+          `).join('');
+
+          return `
+            <tr>
+              <td style="font-weight:700; color:#475569;">${emp.code}</td>
+              <td style="font-weight:800; color:#0f172a;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span>${emp.name}</span>
+                  <button type="button" onclick="toggleEmpGender('${emp.id}')" title="Alternar sexo (Art. 386 CLT — Domingo quinzenal para mulheres)"
+                          style="border:none; cursor:pointer; font-size:9.5px; font-weight:800; padding:1px 6px; border-radius:4px; background:${emp.gender === 'F' ? '#fce7f3' : '#e0f2fe'}; color:${emp.gender === 'F' ? '#9d174d' : '#075985'};">
+                    ${emp.gender === 'F' ? 'Fem. (Art. 386)' : 'Masc.'}
+                  </button>
+                </div>
+              </td>
+              <td><div style="display:flex; flex-wrap:wrap; gap:3px;">${daysHTML}</div></td>
+              <td>
+                <div class="time-group-inline">
+                  <input type="time" class="time-mini" value="${emp.in1 || ''}" title="Entrada" onchange="updateEmpTodayTimePart('${emp.id}', 'in1', this.value)">
+                  <span class="time-sep">-</span>
+                  <input type="time" class="time-mini" value="${emp.out1 || ''}" title="Saída Intervalo" onchange="updateEmpTodayTimePart('${emp.id}', 'out1', this.value)">
+                  <span class="time-sep">/</span>
+                  <input type="time" class="time-mini" value="${emp.in2 || ''}" title="Retorno" onchange="updateEmpTodayTimePart('${emp.id}', 'in2', this.value)">
+                  <span class="time-sep">-</span>
+                  <input type="time" class="time-mini" value="${emp.out2 || ''}" title="Saída Final" onchange="updateEmpTodayTimePart('${emp.id}', 'out2', this.value)">
+                </div>
+              </td>
+              <td style="text-align:center;">
+                <span id="emp-weekly-sum-${emp.id}" style="display:inline-block; width:82px; text-align:center; font-weight:800; font-size:11.5px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:4px 6px; color:#0f172a;">
+                  ${weeklySum}
+                </span>
+              </td>
+              <td>
+                <span style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700;">
+                  <i style="width:12px; height:12px; border-radius:50%; background:${color}; display:inline-block;"></i>
+                  ${emp.name.split(' ')[0]}
+                </span>
+              </td>
+              <td class="no-print" style="text-align:right;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="removeEmployee('${emp.id}')">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderTodayCalendar();
+      renderOptionsSection();
+    }
+
+    function renderEmployeeIndividualRowsHTML(employeesWithColors, opt) {
+      const dayLabels = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+
+      const rowsHTML = employeesWithColors.map((item, idx) => {
+        const offs = opt.empOffDays[item.emp.id] || [];
+        let weeklyTotalMins = 0;
+
+        let posClass = '';
+        if (employeesWithColors.length === 1) posClass = 'single-row';
+        else if (idx === 0) posClass = 'first-row';
+        else if (idx === employeesWithColors.length - 1) posClass = 'last-row';
+
+        const daysStripHTML = dayLabels.map((label, dayIdx) => {
+          const schedStr = opt.daySchedules[dayIdx] || 'FECHADO';
+          const isCompanyClosed = /FECHADO/i.test(schedStr);
+          const isEmpOff = isCompanyClosed || offs.includes(dayIdx);
+
+          const personColor = isEmpOff ? item.color : '#00b050';
+          const dayMins = isEmpOff ? 0 : parseScheduleStringToMinutes(schedStr);
+          weeklyTotalMins += dayMins;
+
+          const visual = getScheduleVisualSplit(schedStr);
+          let timeCardHTML = '';
+
+          if (isEmpOff) {
+            timeCardHTML = `
+              <div class="day-time-card is-folga">
+                <span class="dot-off"></span>
+                <span>FOLGA</span>
+              </div>
+            `;
+          } else {
+            timeCardHTML = `
+              <div class="day-time-card">
+                <div class="day-time-line"><span class="dot-work"></span><span>${visual.workText}</span></div>
+                ${visual.breakText ? `<div class="day-time-line"><span class="dot-break"></span><span>${visual.breakText}</span></div>` : ''}
+              </div>
+            `;
+          }
+
+          return `
+            <div class="emp-day-unit">
+              <span class="day-pill-lg">${label}</span>
+              ${renderPersonSVG(personColor, 42, 72)}
+              ${timeCardHTML}
+              <span class="daily-hours-pill">${formatMinsAsHoursTag(dayMins)}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="emp-individual-row">
+            <div class="emp-row-left-gray ${posClass}">
+              ${renderPersonSVG(item.color, 46, 80)}
+              <span class="emp-row-name">${item.shortName}</span>
+            </div>
+
+            <div class="emp-row-right-area">
+              <div class="emp-week-days-strip">
+                ${daysStripHTML}
+              </div>
+
+              <div class="emp-total-oval-wrap">
+                <span class="emp-total-oval-label">TOTAL SEMANAL</span>
+                <div class="emp-total-oval-box">
+                  <span>${formatMinsAsHHMM(weeklyTotalMins)}</span>
+                  <small>Hs</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `<div class="emp-rows-wrapper">${rowsHTML}</div>`;
+    }
+
+    function renderMonthlyBoardHTML(employeesWithColors, opt) {
+      const colHeaders = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'];
+      const meta = getSelectedMonthMeta();
+      const firstDayJs = new Date(meta.year, meta.month, 1).getDay();
+      const startOffset = (firstDayJs + 6) % 7;
+      const daysInMonth = new Date(meta.year, meta.month + 1, 0).getDate();
+      const totalSlots = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+      const allEmployees = employeesWithColors.map(item => item.emp);
+      const overrides = opt.monthlyOverrides || {};
+      const cells = [];
+
+      for (let slot = 0; slot < totalSlots; slot++) {
+        if (slot < startOffset || slot >= startOffset + daysInMonth) {
+          cells.push(`<div class="monthly-day-cell empty-cell"></div>`);
+          continue;
+        }
+
+        const dayNum = slot - startOffset + 1;
+        const weekIdx = Math.floor(slot / 7);
+        const dayOfWeek = slot % 7;
+        const dateKey = `${meta.key}-${dayNum}`;
+
+        const offIds = Array.isArray(overrides[dateKey])
+          ? overrides[dateKey]
+          : computeDefaultOffIdsForDate(opt, allEmployees, dayOfWeek, weekIdx);
+
+        const offPeople = employeesWithColors.filter(item => offIds.includes(item.emp.id));
+
+        const schedStr = opt.daySchedules[dayOfWeek] || 'FECHADO';
+        const visual = getScheduleVisualSplit(schedStr);
+        const dayHourBadge = visual.isClosed ? 'FECHADO' : visual.workText;
+
+        const namesHTML = offPeople.length
+          ? `<div class="monthly-off-names">${offPeople.map(p => `<span class="monthly-off-name">${p.shortName}</span>`).join('')}</div>`
+          : '';
+
+        cells.push(`
+          <div class="monthly-day-cell"
+               onclick="openMonthDayEditor('${opt.id}', '${dateKey}', ${dayNum}, ${dayOfWeek}, ${weekIdx})"
+               title="Dia ${String(dayNum).padStart(2, '0')} (${dayHourBadge}): ${offPeople.length ? 'Folga de ' + offPeople.map(p => p.shortName).join(', ') : 'Todos Trabalham'} — Clique para editar">
+            <div class="monthly-day-left">
+              ${renderPeopleClusterElement(offPeople, 22, 38, 10)}
+            </div>
+            <div class="monthly-day-right">
+              <span class="monthly-day-num">${String(dayNum).padStart(2, '0')}</span>
+              ${namesHTML}
+              <span class="monthly-day-hours">${dayHourBadge}</span>
+            </div>
+          </div>
+        `);
+      }
+
+      const monthSelectOptionsHTML = MONTH_OPTIONS.map(m =>
+        `<option value="${m.key}" ${m.key === meta.key ? 'selected' : ''}>${m.label}</option>`
+      ).join('');
+
+      return `
+        <div class="monthly-board-box">
+          <div class="monthly-board-header">
+            <select class="month-inline-select no-print" onchange="changeGlobalMonth(this.value)" title="Alterar Mês do Calendário">
+              ${monthSelectOptionsHTML}
+            </select>
+            <strong class="print-only-month-title" style="display:none; font-size:15px; color:#0f172a; text-transform:uppercase;">${meta.label}</strong>
+            <div class="no-print" style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:11px; font-weight:700; color:#0056b3;">Clique no dia p/ editar</span>
+              <button type="button" class="btn btn-royal btn-sm" onclick="exportMonthOnlyAsPNG('${opt.id}')">
+                Salvar PNG do Mês
+              </button>
+            </div>
+          </div>
+          <div class="monthly-unified-table">
+            ${colHeaders.map(h => `<div class="monthly-col-head">${h}</div>`).join('')}
+            ${cells.join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOptionsSection() {
+      const comp = getActiveCompany();
+      const bannerEl = document.getElementById('union-alert-banner');
+      const cardsGrid = document.getElementById('options-cards-grid');
+
+      const unionObj = comp
+        ? (UNION_CATALOG.find(u => u.id === comp.unionId) || UNION_CATALOG[UNION_CATALOG.length - 1])
+        : UNION_CATALOG[0];
+      const status = comp?.unionStatus || 'mantem_cct';
+
+      if (status === 'exige_act') {
+        bannerEl.innerHTML = `<div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; border-radius:10px; padding:10px 14px; font-size:12px;"><strong>⚠️ Atenção Sindical (${unionObj.label}):</strong> Exige Acordo Coletivo (ACT) para validar a escala 5x2.</div>`;
+      } else if (status === 'acordo_individual') {
+        bannerEl.innerHTML = `<div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; border-radius:10px; padding:10px 14px; font-size:12px;"><strong>✓ Sindicato Favorável (${unionObj.label}):</strong> Liberado aplicar via Acordo Individual Escrito.</div>`;
+      } else {
+        bannerEl.innerHTML = `<div style="background:#f0f9ff; border:1px solid #bae6fd; color:#075985; border-radius:10px; padding:10px 14px; font-size:12px;"><strong>i Sindicato (${unionObj.label}):</strong> Contato: ${unionObj.contact}</div>`;
+      }
+
+      if (!state.customOptions.length) {
+        state.customOptions = [createAutoOption(1)];
+      }
+
+      const displayEmployees = getEffectiveEmployees();
+      const employeesWithColors = displayEmployees.map((emp, idx) => ({
+        emp,
+        color: EMP_PALETTE[idx % EMP_PALETTE.length],
+        shortName: emp.name.split(' ')[0].toUpperCase()
+      }));
+
+      cardsGrid.innerHTML = state.customOptions.map(opt => {
+        const audit = evaluateOptionCompliance(opt);
+        const cardBorderColor = audit.hasErrors ? '#fca5a5' : (audit.hasWarnings ? '#fcd34d' : 'var(--slate-200)');
+
+        return `
+          <div class="visual-option-card" style="border-color:${cardBorderColor};">
+            <div class="option-ribbon-wrap">
+              <div class="option-ribbon">${opt.title}</div>
+              <div class="no-print" style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button type="button" class="btn btn-royal btn-sm" onclick="exportOptionAsPNG('${opt.id}')">
+                  Salvar PNG
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openOptionEditorModal('${opt.id}')">
+                  ✎ Editar Escala
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="duplicateCustomOption('${opt.id}')">
+                  ⧉ Duplicar
+                </button>
+                ${state.customOptions.length > 1 ? `
+                  <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" onclick="deleteCustomOption('${opt.id}')" title="Excluir Opção">✕</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="no-print">
+              ${renderLegalAuditBannerHTML(audit)}
+            </div>
+
+            <div class="option-visual-middle">
+              ${renderEmployeeIndividualRowsHTML(employeesWithColors, opt)}
+              <div class="option-bottom-split">
+                ${renderMonthlyBoardHTML(employeesWithColors, opt)}
+              </div>
+            </div>
+
+            <div style="font-size:11px; color:#475569; border-top:1px solid #e2e8f0; padding-top:8px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+              <span>Escala 5x2 • Sem custo adicional</span>
+              <span style="font-weight:700; color:#00b050;">● Boneco Verde = Trabalho &nbsp;|&nbsp; ● Bonecos Coloridos = Folga</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // GERADOR DE IMAGEM PNG EM ALTA RESOLUÇÃO (2x RETINA)
+    // =========================================================================
+    function drawRoundRectCanvas(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawPersonCanvas(ctx, cx, topY, scale, color) {
+      ctx.save();
+      ctx.translate(cx - 18 * scale, topY);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = color;
+
+      ctx.beginPath();
+      ctx.arc(18, 7.5, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.roundRect(10.8, 14, 14.4, 23.5, 3);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.roundRect(10.8, 35, 6, 23.5, 3);
+      ctx.roundRect(19.2, 35, 6, 23.5, 3);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(11, 16);
+      ctx.rotate(0.28);
+      ctx.beginPath();
+      ctx.roundRect(-3.8, 0, 4.4, 17, 2.2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(25, 16);
+      ctx.rotate(-0.28);
+      ctx.beginPath();
+      ctx.roundRect(-0.6, 0, 4.4, 17, 2.2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // Exportar APENAS o Quadro Mensal em PNG de Alta Resolução (2x Retina)
+    function exportMonthOnlyAsPNG(optId) {
+      const opt = state.customOptions.find(o => o.id === optId);
+      if (!opt) return;
+
+      const comp = getActiveCompany();
+      const displayEmployees = getEffectiveEmployees();
+      const employeesWithColors = displayEmployees.map((emp, idx) => ({
+        emp,
+        color: EMP_PALETTE[idx % EMP_PALETTE.length],
+        shortName: emp.name.split(' ')[0].toUpperCase()
+      }));
+
+      const meta = getSelectedMonthMeta();
+      const firstDayJs = new Date(meta.year, meta.month, 1).getDay();
+      const startOffset = (firstDayJs + 6) % 7;
+      const daysInMonth = new Date(meta.year, meta.month + 1, 0).getDate();
+      const numRows = Math.ceil((startOffset + daysInMonth) / 7);
+
+      const scale = 2;
+      const canvasW = 1040;
+      const padX = 32;
+      const headerTopH = 68;
+      const colHeadH = 38;
+      const cellH = 96;
+      const footerLegendH = 44;
+      const canvasH = headerTopH + colHeadH + numRows * cellH + footerLegendH + 22;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasW * scale;
+      canvas.height = canvasH * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Fundo branco com borda externa elegante
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvasW, canvasH);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      drawRoundRectCanvas(ctx, 10, 10, canvasW - 20, canvasH - 20, 14);
+      ctx.stroke();
+
+      // Título do Mês à esquerda e Nome da Empresa à direita
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 22px Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(meta.label, padX, 48);
+
+      if (comp && comp.name) {
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 13px Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(comp.name, canvasW - padX, 46);
+      }
+
+      const calX = padX;
+      const calY = headerTopH;
+      const calW = canvasW - padX * 2;
+      const colW = calW / 7;
+      const colHeaders = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'];
+
+      // Cabeçalho Cinza SEG-DOM
+      for (let c = 0; c < 7; c++) {
+        const cx = calX + c * colW;
+        ctx.fillStyle = '#d9d9d9';
+        ctx.fillRect(cx, calY, colW, colHeadH);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx, calY, colW, colHeadH);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 13.5px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(colHeaders[c], cx + colW / 2, calY + 24);
+      }
+
+      const allEmployees = employeesWithColors.map(i => i.emp);
+      const overrides = opt.monthlyOverrides || {};
+
+      for (let slot = 0; slot < numRows * 7; slot++) {
+        const r = Math.floor(slot / 7);
+        const c = slot % 7;
+        const cx = calX + c * colW;
+        const cy = calY + colHeadH + r * cellH;
+
+        const isEmpty = slot < startOffset || slot >= startOffset + daysInMonth;
+        ctx.fillStyle = isEmpty ? '#f8fafc' : '#ffffff';
+        ctx.fillRect(cx, cy, colW, cellH);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx, cy, colW, cellH);
+
+        if (isEmpty) continue;
+
+        const dayNum = slot - startOffset + 1;
+        const dayOfWeek = slot % 7;
+        const dateKey = `${meta.key}-${dayNum}`;
+        const offIds = Array.isArray(overrides[dateKey])
+          ? overrides[dateKey]
+          : computeDefaultOffIdsForDate(opt, allEmployees, dayOfWeek, r);
+        const offPeople = employeesWithColors.filter(item => offIds.includes(item.emp.id));
+
+        // Boneco(s) à esquerda
+        if (offPeople.length === 0) {
+          drawPersonCanvas(ctx, cx + 24, cy + 20, 0.92, '#00b050');
+        } else if (offPeople.length === 1) {
+          drawPersonCanvas(ctx, cx + 24, cy + 20, 0.92, offPeople[0].color);
+        } else {
+          offPeople.forEach((p, idx) => {
+            drawPersonCanvas(ctx, cx + 18 + idx * 12, cy + 22 + (idx % 2) * 3, 0.84, p.color);
+          });
+        }
+
+        // Número grande do dia no canto superior direito
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 18px Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(dayNum).padStart(2, '0'), cx + colW - 9, cy + 24);
+
+        // Nomes empilhados abaixo do número
+        if (offPeople.length) {
+          ctx.font = '800 9.5px Arial, sans-serif';
+          offPeople.slice(0, 4).forEach((p, idx) => {
+            ctx.fillText(p.shortName, cx + colW - 9, cy + 38 + idx * 11);
+          });
+        }
+
+        // Horário de trabalho no canto inferior direito
+        const schedStr = opt.daySchedules[dayOfWeek] || 'FECHADO';
+        const visual = getScheduleVisualSplit(schedStr);
+        const dayHourBadge = visual.isClosed ? 'FECHADO' : visual.workText;
+        ctx.fillStyle = visual.isClosed ? '#991b1b' : '#475569';
+        ctx.font = '700 9px Arial, sans-serif';
+        ctx.fillText(dayHourBadge, cx + colW - 9, cy + cellH - 8);
+      }
+
+      // Rodapé com legenda de cores nítida
+      const legY = calY + colHeadH + numRows * cellH + 26;
+      let legX = padX;
+      ctx.font = '800 11.5px Arial, sans-serif';
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#00b050';
+      ctx.beginPath();
+      ctx.arc(legX + 6, legY - 4, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('TODOS TRABALHAM', legX + 18, legY);
+      legX += 165;
+
+      employeesWithColors.forEach(item => {
+        ctx.fillStyle = item.color;
+        ctx.beginPath();
+        ctx.arc(legX + 6, legY - 4, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(`FOLGA ${item.shortName}`, legX + 18, legY);
+        legX += ctx.measureText(`FOLGA ${item.shortName}`).width + 38;
+      });
+
+      const link = document.createElement('a');
+      link.download = `Calendario_${meta.label.replace(/\s+\/\s+/g, '_')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Calendário Mensal salvo em PNG (Alta Resolução)!', 'success');
+    }
+
+    // Exportar o Card Completo (Fileiras Individuais + Calendário Mensal) em PNG 2x
+    function exportOptionAsPNG(optId) {
+      const opt = state.customOptions.find(o => o.id === optId);
+      if (!opt) return;
+
+      const displayEmployees = getEffectiveEmployees();
+      const employeesWithColors = displayEmployees.map((emp, idx) => ({
+        emp,
+        color: EMP_PALETTE[idx % EMP_PALETTE.length],
+        shortName: emp.name.split(' ')[0].toUpperCase()
+      }));
+
+      const meta = getSelectedMonthMeta();
+      const firstDayJs = new Date(meta.year, meta.month, 1).getDay();
+      const startOffset = (firstDayJs + 6) % 7;
+      const daysInMonth = new Date(meta.year, meta.month + 1, 0).getDate();
+      const numRows = Math.ceil((startOffset + daysInMonth) / 7);
+
+      const scale = 2;
+      const canvasW = 1140;
+      const rowHeight = 162;
+      const rowsBlockH = employeesWithColors.length * rowHeight;
+      const calBlockH = 85 + numRows * 88;
+      const canvasH = 110 + rowsBlockH + calBlockH + 40;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasW * scale;
+      canvas.height = canvasH * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // Faixa Azul do Título
+      ctx.fillStyle = '#0056b3';
+      drawRoundRectCanvas(ctx, 24, 20, canvasW - 48, 42, 10);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 15px Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(opt.title.slice(0, 105), 40, 46);
+
+      const dayLabels = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+      const rowsStartY = 82;
+
+      // Fundo Cinza Contínuo da Coluna Esquerda dos Funcionários
+      ctx.fillStyle = '#e9edf2';
+      drawRoundRectCanvas(ctx, 28, rowsStartY, 134, rowsBlockH, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      employeesWithColors.forEach((item, idx) => {
+        const yTop = rowsStartY + idx * rowHeight;
+        const offs = opt.empOffDays[item.emp.id] || [];
+        let weeklyTotalMins = 0;
+
+        drawPersonCanvas(ctx, 95, yTop + 22, 1.35, item.color);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 13px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.shortName, 95, yTop + 122);
+
+        dayLabels.forEach((lbl, dIdx) => {
+          const colX = 186 + dIdx * 110;
+          const schedStr = opt.daySchedules[dIdx] || 'FECHADO';
+          const isCompanyClosed = /FECHADO/i.test(schedStr);
+          const isEmpOff = isCompanyClosed || offs.includes(dIdx);
+          const personColor = isEmpOff ? item.color : '#00b050';
+          const dayMins = isEmpOff ? 0 : parseScheduleStringToMinutes(schedStr);
+          weeklyTotalMins += dayMins;
+
+          ctx.fillStyle = '#a6a6a6';
+          drawRoundRectCanvas(ctx, colX + 20, yTop + 6, 56, 22, 11);
+          ctx.fill();
+          ctx.fillStyle = '#000000';
+          ctx.font = '800 11.5px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(lbl, colX + 48, yTop + 21);
+
+          drawPersonCanvas(ctx, colX + 48, yTop + 32, 1.15, personColor);
+
+          const visual = getScheduleVisualSplit(schedStr);
+          if (isEmpOff) {
+            ctx.fillStyle = '#fef2f2';
+            drawRoundRectCanvas(ctx, colX + 4, yTop + 104, 88, 28, 5);
+            ctx.fill();
+            ctx.strokeStyle = '#fecaca';
+            ctx.stroke();
+            ctx.fillStyle = '#991b1b';
+            ctx.font = '800 10px Arial, sans-serif';
+            ctx.fillText('■ FOLGA', colX + 48, yTop + 122);
+          } else {
+            ctx.fillStyle = '#ffffff';
+            drawRoundRectCanvas(ctx, colX + 4, yTop + 104, 88, 28, 5);
+            ctx.fill();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '700 9px Arial, sans-serif';
+            ctx.fillText(visual.workText, colX + 48, yTop + 116);
+            if (visual.breakText) {
+              ctx.fillStyle = '#475569';
+              ctx.fillText(visual.breakText, colX + 48, yTop + 128);
+            }
+          }
+
+          ctx.fillStyle = '#fef08a';
+          drawRoundRectCanvas(ctx, colX + 16, yTop + 136, 64, 17, 8);
+          ctx.fill();
+          ctx.strokeStyle = '#eab308';
+          ctx.stroke();
+          ctx.fillStyle = '#854d0e';
+          ctx.font = '800 9.5px Arial, sans-serif';
+          ctx.fillText(formatMinsAsHoursTag(dayMins), colX + 48, yTop + 148);
+        });
+
+        const ovalX = 975;
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 10px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TOTAL SEMANAL', ovalX + 64, yTop + 56);
+
+        ctx.strokeStyle = '#0056b3';
+        ctx.lineWidth = 2;
+        drawRoundRectCanvas(ctx, ovalX, yTop + 64, 128, 42, 21);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 19px Arial, sans-serif';
+        ctx.fillText(`${formatMinsAsHHMM(weeklyTotalMins)} Hs`, ovalX + 64, yTop + 91);
+
+        if (idx < employeesWithColors.length - 1) {
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(180, yTop + rowHeight);
+          ctx.lineTo(canvasW - 28, yTop + rowHeight);
+          ctx.stroke();
+        }
+      });
+
+      const bottomY = rowsStartY + rowsBlockH + 22;
+
+      const calX = 110;
+      const calW = 920;
+      const colW = calW / 7;
+      const colHeadH = 34;
+      const cellH = 84;
+      const calTotalH = 54 + colHeadH + numRows * cellH;
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      drawRoundRectCanvas(ctx, calX - 16, bottomY, calW + 32, calTotalH, 12);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 17px Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(meta.label, calX, bottomY + 32);
+
+      const colHeaders = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'];
+      const gridTopY = bottomY + 46;
+
+      for (let c = 0; c < 7; c++) {
+        const cx = calX + c * colW;
+        ctx.fillStyle = '#d9d9d9';
+        ctx.fillRect(cx, gridTopY, colW, colHeadH);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx, gridTopY, colW, colHeadH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 12px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(colHeaders[c], cx + colW / 2, gridTopY + 21);
+      }
+
+      const allEmployees = employeesWithColors.map(i => i.emp);
+      const overrides = opt.monthlyOverrides || {};
+
+      for (let slot = 0; slot < numRows * 7; slot++) {
+        const r = Math.floor(slot / 7);
+        const c = slot % 7;
+        const cx = calX + c * colW;
+        const cy = gridTopY + colHeadH + r * cellH;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx, cy, colW, cellH);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx, cy, colW, cellH);
+
+        if (slot < startOffset || slot >= startOffset + daysInMonth) continue;
+
+        const dayNum = slot - startOffset + 1;
+        const dayOfWeek = slot % 7;
+        const dateKey = `${meta.key}-${dayNum}`;
+        const offIds = Array.isArray(overrides[dateKey])
+          ? overrides[dateKey]
+          : computeDefaultOffIdsForDate(opt, allEmployees, dayOfWeek, r);
+        const offPeople = employeesWithColors.filter(item => offIds.includes(item.emp.id));
+
+        if (offPeople.length === 0) {
+          drawPersonCanvas(ctx, cx + 22, cy + 16, 0.85, '#00b050');
+        } else if (offPeople.length === 1) {
+          drawPersonCanvas(ctx, cx + 22, cy + 16, 0.85, offPeople[0].color);
+        } else {
+          offPeople.forEach((p, idx) => {
+            drawPersonCanvas(ctx, cx + 16 + idx * 11, cy + 18 + (idx % 2) * 3, 0.78, p.color);
+          });
+        }
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 16px Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(dayNum).padStart(2, '0'), cx + colW - 8, cy + 21);
+
+        if (offPeople.length) {
+          ctx.font = '800 8.5px Arial, sans-serif';
+          offPeople.slice(0, 4).forEach((p, idx) => {
+            ctx.fillText(p.shortName, cx + colW - 8, cy + 33 + idx * 10);
+          });
+        }
+
+        const schedStr = opt.daySchedules[dayOfWeek] || 'FECHADO';
+        const visual = getScheduleVisualSplit(schedStr);
+        const dayHourBadge = visual.isClosed ? 'FECHADO' : visual.workText;
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 8px Arial, sans-serif';
+        ctx.fillText(dayHourBadge, cx + colW - 8, cy + cellH - 6);
+      }
+
+      const link = document.createElement('a');
+      link.download = `${opt.title.slice(0, 28).replace(/[^a-zA-Z0-9]/g, '_')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Imagem PNG completa salva!', 'success');
+    }
+
+    // =========================================================================
+    // CÓPIA, MODAIS E EXEMPLO
+    // =========================================================================
+    function copySofolhaSummary() {
+      const comp = getActiveCompany();
+      const name = comp ? comp.name : 'EMPRESA';
+      const dayLabels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const lines = [`PROPOSTA DE ESCALA 5x2 — ${name}`, `=========================================`];
+
+      state.customOptions.forEach(opt => {
+        lines.push(opt.title);
+        dayLabels.forEach((lbl, idx) => {
+          const sched = opt.daySchedules[idx] || 'FECHADO';
+          const mins = parseScheduleStringToMinutes(sched);
+          lines.push(`  ${lbl}: ${sched} (${formatMinsAsHoursTag(mins)})`);
+        });
+        if (comp && comp.employees.length) {
+          comp.employees.forEach(emp => {
+            const offs = opt.empOffDays[emp.id] || [];
+            lines.push(`  • ${emp.name} -> Folgas: ${offs.map(i => dayLabels[i]).join(' e ') || 'A definir'}`);
+          });
+        }
+        lines.push(`-----------------------------------------`);
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Escalas copiadas!', 'success');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function submitNewCompany(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-comp-name').value.trim().toUpperCase();
+      const cnpj = document.getElementById('new-comp-cnpj').value.trim() || 'Não informado';
+      const unionId = document.getElementById('new-comp-union').value;
+
+      const comp = {
+        id: `comp_${Date.now()}`,
+        name,
+        cnpj,
+        unionId,
+        unionStatus: 'mantem_cct',
+        employees: []
+      };
+      state.companies.push(comp);
+      state.activeCompanyId = comp.id;
+      closeModal('modal-new-company');
+      e.target.reset();
+      regenerateDefaultOptions();
+      showToast(`Empresa "${name}" criada!`, 'success');
+    }
+
+    function submitNewEmployee(e) {
+      e.preventDefault();
+      let comp = getActiveCompany();
+      if (!comp) {
+        comp = {
+          id: `comp_${Date.now()}`,
+          name: 'EMPRESA PADRÃO',
+          cnpj: 'Não informado',
+          unionId: 'outros',
+          unionStatus: 'mantem_cct',
+          employees: []
+        };
+        state.companies.push(comp);
+        state.activeCompanyId = comp.id;
+      }
+
+      const code = document.getElementById('new-emp-code').value.trim() || String(comp.employees.length + 1).padStart(2, '0');
+      const name = document.getElementById('new-emp-name').value.trim().toUpperCase();
+
+      comp.employees.push({
+        id: `emp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        code,
+        name,
+        gender: 'F',
+        todayDays: [...state.todayDays],
+        in1: state.todayIn1 || '',
+        out1: state.todayOut1 || '',
+        in2: state.todayIn2 || '',
+        out2: state.todayOut2 || ''
+      });
+
+      closeModal('modal-add-employee');
+      e.target.reset();
+      regenerateDefaultOptions();
+      showToast(`Funcionário "${name}" adicionado!`, 'success');
+    }
+
+    function loadSampleReport() {
+      const sampleText = `
+        Razao Social: C E CARNELLOS BAR E PETISCARIA ME
+        CNPJ/CEI: 19.945.097/0001-33
+        Sindicato: 5 - BARES SIND. TRAB. HOTEIS, RESTAURANTES .BARES, P.PTE.
+        Func.: 120 - CLARIANE APARECIDA LOURENCO DE ABREU
+        Sexo: FEMININO
+        Func.: 131 - SILVANA GERONIMO DOS SANTOS BAFIN
+        Sexo: FEMININO
+        Func.: 130 - TAYNA APARECIDA BARBOSA NASCIMENTO OLIVEIRA
+        Sexo: FEMININO
+      `;
+      const comp = parseBasicSofolhaContent(sampleText, 'func.HTM');
+      applyParsedCompany(comp, 'Exemplo SóFolha');
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-wrap');
+      const div = document.createElement('div');
+      div.className = `toast ${type}`;
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(() => div.remove(), 3200);
+    }
+  </script>
+</body>
+</html>
